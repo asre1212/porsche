@@ -1,0 +1,128 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { normalizeFinderUrl, parseListing, importListing } from '../public/finder.js';
+
+const fixture = name => new URL('./fixtures/' + name, import.meta.url);
+const pages = JSON.parse(await readFile(fixture('finder-pages.json'), 'utf8'));
+const schema = await readFile(fixture('finder-schema.html'), 'utf8');
+const snapshots = JSON.parse(await readFile(new URL('../public/data/examples.json', import.meta.url), 'utf8'));
+const carUrl = pages.find(car => car.id === '3KXZGZ').url;
+const expectedError = code => err => err.code === code;
+
+// Independent expected values transcribed from advertised totals and odometer fields.
+const expected = {
+  '050Q72': [2015, 'Carrera S', 16007, 107162, 'PDK'],
+  '24PDWZ': [2023, 'Cayman GT4', 8130, 151156, 'PDK'],
+  '3KLVVM': [2024, 'Boxster GTS 4.0', 16098, 119116, 'Manual'],
+  '3KXZGZ': [2023, 'Cayman GTS 4.0', 12658, 125500, 'PDK'],
+  '6O9DRX': [2024, 'Cayman', 15561, 77399, 'PDK'],
+  '825XZQ': [2025, 'Cayman GTS 4.0', 3009, 132128, 'PDK'],
+  '9P2KDO': [2021, 'Spyder', 16661, 132995, 'PDK'],
+  'D44503': [2024, 'Cayman GTS 4.0', 14506, 114899, 'PDK'],
+  L6NGLZ: [null, 'Boxster GTS 4.0', 7260, null, 'Manual'],
+  V4R7MR: [2018, 'Targa 4S', 30068, 145116, 'PDK'],
+  WK356D: [2023, 'Cayman GTS 4.0', 9965, 120254, 'PDK'],
+  EKNG6K: [2022, 'Carrera S', 16118, 144989, 'PDK'],
+  EKOQ4K: [2017, 'Carrera 4S Cabriolet', 59998, 103491, 'PDK'],
+  XGG83N: [2026, 'Carrera GTS', 5390, 211999, null],
+};
+
+for (const row of pages) {
+  test('Finder rendered page ' + row.id, () => {
+    if (['245G02', 'OGGQ67', 'P0REDG'].includes(row.id)) {
+      assert.throws(() => parseListing(row.text, row.url), expectedError('unavailable'));
+      return;
+    }
+    const result = parseListing(row.text, row.url);
+    assert.deepEqual([result.year, result.trim, result.miles, result.ask, result.transmission], expected[row.id]);
+    assert.equal(result.msrp, ({ EKNG6K:146520, XGG83N:228600 })[row.id] ?? null);
+    assert.equal(result.unlisted, row.id === 'WK356D');
+    assert.deepEqual(result.options, snapshots.find(car => car.id === row.id).options.slice(0,2));
+    assert.equal(result.cpo, row.id !== '050Q72');
+    assert.ok(result.exterior && result.interior);
+    if (row.id === 'EKOQ4K') assert.equal(result.vin, 'WP0CB2A97HS154818');
+  });
+}
+
+test('reads identified schema car and categorised optional equipment from HTML', () => {
+  const result = parseListing(schema, carUrl);
+  assert.deepEqual([result.id, result.year, result.miles, result.ask, result.transmission, result.vin],
+    ['3KXZGZ',2023,12658,125500,'PDK','WP0AD2A81PS271317']);
+  assert.deepEqual(result.options, ['Premium Package', 'Luggage Net in Passenger Footwell']);
+  assert.equal(result.status, 'listed');
+});
+
+test('rejects invalid sources; supports Finder links from filtered search and short ID links', () => {
+  const short = 'https://finder.porsche.com/us/en-US/details/3KXZGZ';
+  assert.equal(normalizeFinderUrl(short + '?model=718#photos'), short);
+  assert.equal(normalizeFinderUrl(carUrl + '/?model=718'), carUrl);
+  for (const invalid of ['http:' + carUrl.slice(6), 'https://not-porsche.com/us/en-US/details/3KXZGZ',
+    'https://finder.porsche.com@foo.com/us/en-US/details/3KXZGZ', 'https://finder.porsche.com:8080/us/en-US/details/3KXZGZ',
+    'https://user@finder.porsche.com/us/en-US/details/3KXZGZ', carUrl.replace('/us/', '/ca/'), carUrl.replace('/details/','/search/')]) {
+    assert.throws(() => normalizeFinderUrl(invalid), expectedError('url'));
+  }
+});
+
+test('missing ask stays blank despite recommended vehicles, financing payments and MSRP text', () => {
+  const x = parseListing('2023 Porsche 718 Cayman GTS 4.0 (982)\nMileage 2,000 mi\nFinance from $1,001 / month\nOriginal MSRP $105,000\nSimilar Listings\n$135,000\n2025 Porsche 718 Cayman GT4 RS', carUrl);
+  assert.equal(x.msrp,105000); assert.equal(x.ask,null); assert.equal(x.cpo,null); assert.equal(x.transmission,null);
+});
+
+test('reads a direct sticker link or marks a dealer modal as available', () => {
+  const button = '<button data-testid="monroney-label-link" aria-label="See Window Sticker">Window Sticker</button>';
+  const modal = parseListing(schema.replace('</body>', button + '</body>'), carUrl);
+  assert.equal(modal.stickerUrl,null); assert.equal(modal.windowStickerAvailable,true);
+  const link = 'https://monroneylabels.com/cars/11786389-2023-porsche-911/window_sticker.pdf';
+  const linked = parseListing(schema.replace('</body>', '<a href="' + link + '">View Window Sticker</a></body>'), carUrl);
+  assert.equal(linked.stickerUrl,link);
+});
+
+test('does not use a different car from a recommended vehicle schema', () => {
+  const wrong = schema.replaceAll('3KXZGZ', 'D44503');
+  assert.equal(parseListing(wrong, carUrl).ask, null);
+});
+
+test('permits a zero-mile reading, rejects a new listing and a non-sports car', () => {
+  assert.equal(parseListing('2023 Porsche 911 Carrera\nMileage 0 mi').miles,0);
+  assert.throws(() => parseListing('2023 Porsche 911 Carrera\nNew\n$150,000'),expectedError('new'));
+  assert.throws(() => parseListing('2023 Porsche Macan S\nPre-Owned\n$60,000'),expectedError('model'));
+  assert.throws(() => parseListing('<html><title>Vercel Security Checkpoint</title></html>',carUrl),expectedError('restricted'));
+});
+
+test('uses HTML reader response and preserves canonical identity', async () => {
+  let target;
+  const car = await importListing(carUrl + '?ignored=1', {fetchImpl: async (u,opts) => {
+    target = u;
+    assert.equal(opts.credentials, 'omit');
+    return Response.json({data:{url:carUrl,finalUrl:carUrl,html:schema,httpStatus:200}});
+  }});
+  assert.equal(car.ask,125500); assert.equal(car.dataSource,'reader');
+  assert.equal(target,'https://r.jina.ai/' + carUrl);
+});
+
+test('accepts an explicit upstream endpoint serving a plain page', async () => {
+  const out = await importListing(carUrl, { endpoint:'https://example.com/api/finder', fetchImpl:async u => {
+    assert.equal(new URL(u).searchParams.get('url'),carUrl);
+    return new Response(schema);
+  }});
+  assert.equal(out.id,'3KXZGZ');
+});
+
+test('returns actionable errors on upstream outage, rate limit and unavailable IDs', async () => {
+  for (const [status,code] of [[429,'rate'],[404,'unavailable'],[410,'unavailable'],[503,'network']]) {
+    await assert.rejects(importListing(carUrl,{fetchImpl:async () => new Response('',{status})}),expectedError(code));
+  }
+  await assert.rejects(importListing(carUrl,{fetchImpl:async()=>Response.json({data:{httpStatus:429,html:'checking'}})}),expectedError('restricted'));
+  await assert.rejects(importListing(carUrl,{fetchImpl:async()=>Response.json({data:{html:schema,url:carUrl,finalUrl:'https://finder.porsche.com/us/en-US/search'}})}),expectedError('unavailable'));
+});
+
+test('handles cancellation and a stalled response', async () => {
+  const waitForSignal = (_, {signal}) => new Promise((_,reject) => {
+    if (signal.aborted) reject(new Error('aborted'));
+    else signal.addEventListener('abort', () => reject(new Error('aborted')), {once:true});
+  });
+  const ctrl = new AbortController(); ctrl.abort();
+  await assert.rejects(importListing(carUrl,{fetchImpl:waitForSignal, signal:ctrl.signal}),expectedError('aborted'));
+  await assert.rejects(importListing(carUrl,{fetchImpl:waitForSignal,timeoutMs:10}),expectedError('aborted'));
+});

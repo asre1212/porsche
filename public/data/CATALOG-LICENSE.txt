@@ -1,0 +1,25 @@
+Porsche U.S. catalog
+Contains information from RetroConfigurator (retroconfigurator.com), made available under the Open Database License (ODbL).
+
+The adapted catalog.json database is offered under ODbL 1.0:
+https://opendatacommons.org/licenses/odbl/1-0/
+Individual archival contents are available under DbCL 1.0:
+https://opendatacommons.org/licenses/dbcl/1-0/
+Original open-data terms and source: https://www.retroconfigurator.com/data-license
+
+Changes: extracted year, trim and option availability and price records, grouped
+compatible model years, normalized trim names and deduplicated repeated options.
+Supplemented the open archive with public model-year/trim facts from CarGurus,
+Porsche Cars North America and the U.S. Porsche Car Configurator. Each vehicle
+contains source or optionSource links. Three Porsche Finder equipment sheets
+are linked in the sources array for cross-checking.
+
+A null price means a price was unavailable. Zero means a documented no-charge
+selection. A base MSRP excludes shipping and equipment. A particular car's VIN
+sticker governs when Porsche changed prices midyear. The available choices and
+their prices do not establish that a combination of choices could be ordered
+together. Package dependencies, port-installed equipment, special-order and
+Sonderwunsch builds may require the individual sticker. The factory-option data
+and user-entered sticker totals are distinct from the used-sale evidence.
+
+The full database is provided directly in this directory as catalog.json.

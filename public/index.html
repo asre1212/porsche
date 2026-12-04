@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#142322" />
+    <meta
+      name="description"
+      content="Appraise a Porsche 718 or 911 against completed sales. Explore original equipment, a counteroffer and a five-year ownership outlook."
+    />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./assets/icon-192.png" />
+    <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+    <link rel="stylesheet" href="./style.css" />
+    <title>Apex Ledger · Porsche appraisal</title>
+  </head>
+  <body>
+    <header>
+      <div class="bar shell">
+        <a class="wordmark" href="#appraisal" aria-label="Apex Ledger home"
+          ><i class="brandmark" aria-hidden="true"></i>Apex <b>Ledger</b></a
+        >
+        <nav aria-label="Workspace">
+          <a href="#appraisal">Appraisal</a><a href="#sales">Sale records</a
+          ><a href="#method">Method</a>
+        </nav>
+      </div>
+    </header>
+    <main class="shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow"><i></i> Porsche 718 &amp; 911</p>
+          <h1>Market appraisal</h1>
+          <p>
+            Compare a U.S. listing with completed sales and price your next
+            offer.
+          </p>
+        </div>
+        <figure>
+          <img
+            src="./assets/cover.webp"
+            alt="Silver Porsche 911 GT3 RS in profile"
+            width="850"
+            height="401"
+          />
+        </figure>
+      </section>
+      <div id="loading" role="status">
+        Loading vehicle catalog and sale records…
+      </div>
+      <div id="app" hidden>
+        <section id="appraisal" class="view">
+          <div class="import-bar">
+            <form id="link-form">
+              <label for="url">Porsche Finder link</label>
+              <div class="input-action">
+                <input
+                  id="url"
+                  type="url"
+                  inputmode="url"
+                  placeholder="Paste or drop a Finder listing URL"
+                  autocomplete="off"
+                /><button id="import-btn" class="primary">
+                  Import listing
+                </button>
+              </div>
+            </form>
+            <div class="examples">
+              <label for="example">Worked examples</label
+              ><select id="example">
+                <option value="">Choose a listing</option>
+              </select>
+            </div>
+            <div class="subrow">
+              <span id="import-status" role="status"
+                >Listing links are read through Jina Reader.</span
+              ><button class="text-btn" id="toggle-paste" type="button">
+                Paste listing text
+              </button>
+            </div>
+            <div class="fallback-action">
+              <button type="button" id="use-snapshot" class="text-btn" hidden>
+                Open dated snapshot
+              </button>
+            </div>
+            <form id="paste-form" hidden>
+              <label for="paste-text">Copied Porsche Finder listing</label
+              ><textarea
+                id="paste-text"
+                placeholder="Copy the listing title, price, mileage and equipment from Porsche Finder."
+                rows="4"
+                required
+              ></textarea
+              ><button class="secondary">Read text</button>
+            </form>
+          </div>
+          <div class="desk">
+            <div class="car-column">
+              <section class="panel">
+                <div class="panel-head">
+                  <h2>Vehicle details</h2>
+                  <button class="text-btn" id="reset" type="button">
+                    Clear
+                  </button>
+                </div>
+                <p id="source-note" class="note"></p>
+                <div class="fields">
+                  <label
+                    >Model family<select id="family">
+                      <option>718</option>
+                      <option>911</option>
+                    </select></label
+                  ><label>Model year<select id="year"></select></label
+                  ><label class="wide"
+                    >Submodel<select id="trim"></select></label
+                  ><label
+                    >Asking price ($)<input
+                      type="number"
+                      inputmode="numeric"
+                      min="1"
+                      step="1"
+                      id="ask"
+                      placeholder="Enter price" /></label
+                  ><label
+                    >Mileage (mi)<input
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      step="1"
+                      id="miles"
+                      placeholder="Enter mileage" /></label
+                  ><label
+                    >Transmission<select id="transmission">
+                      <option value="">Unknown</option>
+                      <option>Manual</option>
+                      <option>PDK</option>
+                      <option>Tiptronic</option>
+                      <option>Automatic</option>
+                    </select></label
+                  ><label
+                    >Annual driving (mi)<input
+                      type="number"
+                      id="annualMiles"
+                      inputmode="numeric"
+                      min="0"
+                      max="100000"
+                      step="1"
+                  /></label>
+                </div>
+                <details id="terms">
+                  <summary>Condition &amp; price adjustments</summary>
+                  <div class="detail-body">
+                    <p class="note">
+                      Enter a documented dollar difference from comparable cars.
+                      Add warranty value or subtract the cost of repairs. This
+                      changes the current estimate.
+                    </p>
+                    <label
+                      >Value adjustment ($)<input
+                        type="number"
+                        inputmode="decimal"
+                        id="adjustment"
+                        step="1"
+                        placeholder="0"
+                    /></label>
+                    <div id="import-facts" class="note"></div>
+                  </div>
+                </details>
+              </section>
+              <section class="panel">
+                <h2>Factory build</h2>
+                <div class="msrp-strip">
+                  <div>
+                    <span>Base MSRP</span><strong id="base-msrp"></strong>
+                  </div>
+                  <div>
+                    <span id="total-label">Configured subtotal</span
+                    ><strong id="total-msrp"></strong>
+                  </div>
+                </div>
+                <div id="msrp-note" class="note"></div>
+                <details>
+                  <summary>Options &amp; original sticker</summary>
+                  <div class="detail-body">
+                    <div class="fields">
+                      <label
+                        >Original sticker total ($)<input
+                          type="number"
+                          id="sticker"
+                          min="1"
+                          step="1"
+                          placeholder="If available" /></label
+                      ><label
+                        >Delivery charge ($)<input
+                          type="number"
+                          id="delivery"
+                          min="0"
+                          step="1"
+                          placeholder="If known"
+                      /></label>
+                    </div>
+                    <label class="spaced"
+                      >Search factory options<input
+                        type="search"
+                        id="option-query"
+                        placeholder="Name, category or factory code"
+                    /></label>
+                    <div id="option-list" class="option-list"></div>
+                    <div class="input-action">
+                      <input
+                        id="custom-option"
+                        aria-label="Additional factory option"
+                        placeholder="Other factory option or code"
+                      /><button id="add-option" type="button" class="secondary">
+                        Add
+                      </button>
+                    </div>
+                    <div id="extras"></div>
+                    <p id="catalog-credit" class="note"></p>
+                  </div>
+                </details>
+              </section>
+            </div>
+            <div class="result-column">
+              <section class="valuation" aria-label="Market valuation">
+                <div class="valuation-head">
+                  <div class="eyebrow">Auction-based market estimate</div>
+                  <span class="grade" id="grade"></span>
+                </div>
+                <h2 id="market-value"></h2>
+                <p id="vehicle-title"></p>
+                <div class="range"><span id="range-bar"></span></div>
+                <div class="range-labels">
+                  <span id="range-low"></span><span id="range-high"></span>
+                </div>
+                <div class="quote-row">
+                  <div>
+                    <span>Suggested counter</span><strong id="counter"></strong>
+                  </div>
+                  <div>
+                    <span>Ask vs. estimate</span><strong id="gap"></strong>
+                  </div>
+                </div>
+                <p class="valuation-note" id="support"></p>
+              </section>
+              <section class="panel">
+                <div class="panel-head">
+                  <h2>Ownership outlook</h2>
+                  <span class="tag">1 / 3 / 5 years</span>
+                </div>
+                <p class="note" id="forecast-basis"></p>
+                <div id="outlook"></div>
+              </section>
+            </div>
+          </div>
+          <section class="panel evidence">
+            <div class="panel-head">
+              <h2>Comparable sales</h2>
+              <span id="comp-count" class="tag"></span>
+            </div>
+            <p class="note" id="comp-basis"></p>
+            <div id="comps"></div>
+            <details id="add-sale-details">
+              <summary>Add a verified comparable sale</summary>
+              <form id="add-sale" class="detail-body">
+                <p class="note">
+                  Use a completed U.S. sale of the selected submodel and body.
+                  Your entries stay on this device.
+                </p>
+                <div class="fields three">
+                  <label>Model year<select id="sale-year"></select></label
+                  ><label
+                    >Sale date<input
+                      type="date"
+                      id="sale-date"
+                      required /></label
+                  ><label
+                    >Hammer price ($)<input
+                      type="number"
+                      min="1"
+                      id="sale-price"
+                      required /></label
+                  ><label
+                    >Odometer (mi)<input
+                      type="number"
+                      min="0"
+                      id="sale-miles"
+                      required /></label
+                  ><label
+                    >Transmission<select id="sale-gear">
+                      <option value="">Unknown</option>
+                      <option>Manual</option>
+                      <option>PDK</option>
+                      <option>Tiptronic</option>
+                      <option>Automatic</option>
+                    </select></label
+                  ><label
+                    >Sale record URL<input
+                      id="sale-url"
+                      type="url"
+                      required
+                      placeholder="https://…"
+                  /></label>
+                </div>
+                <button class="secondary">Add sale</button
+                ><span id="sale-status" role="status"></span>
+              </form>
+            </details>
+          </section>
+          <section id="dealer-context" class="panel evidence" hidden>
+            <div class="panel-head">
+              <h2>Dealer asking prices</h2>
+              <span class="tag" id="retail-count"></span>
+            </div>
+            <p class="note" id="retail-basis"></p>
+            <div id="retail-table"></div>
+          </section>
+        </section>
+        <section id="sales" class="view" hidden>
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Sale records</h2>
+              <span id="archive-count" class="tag"></span>
+            </div>
+            <p class="note">
+              Completed U.S. auction sales. Each price links to the underlying
+              record.
+            </p>
+            <div class="fields">
+              <label
+                >Model family<select id="archive-family">
+                  <option value="">All models</option>
+                  <option>718</option>
+                  <option>911</option>
+                </select></label
+              ><label
+                >Find a record<input
+                  type="search"
+                  id="archive-query"
+                  placeholder="Submodel, year, sale venue"
+              /></label>
+            </div>
+            <div id="archive-table"></div>
+            <button id="more-sales" class="secondary">Show more sales</button>
+          </div>
+        </section>
+        <section id="method" class="view" hidden>
+          <div class="panel">
+            <h2>Model &amp; evidence</h2>
+            <div id="model-info"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer class="shell">
+      <span>Apex Ledger · Independent Porsche appraisal</span
+      ><a href="./assets/photo-credit.txt">Photograph credit</a>
+    </footer>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

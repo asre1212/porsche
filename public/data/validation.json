@@ -1,0 +1,621 @@
+{
+  "asOf": "2026-12-04",
+  "configurationCoverage": {
+    "718": {
+      "catalogVariants": 78,
+      "supportedVariants": 56
+    },
+    "911": {
+      "catalogVariants": 622,
+      "supportedVariants": 179
+    },
+    "all": {
+      "catalogVariants": 700,
+      "supportedVariants": 235
+    },
+    "method": "Probe each catalog year/trim at the matched recent peer median mileage in each gearbox. A configuration counts if any gearbox receives a supported valuation. Specific mileages, gearboxes and as-of dates can yield different results."
+  },
+  "dataThrough": "2026-12-02",
+  "records": 1050,
+  "identified": 1050,
+  "cutoff": "2026-10-01",
+  "pilot": {
+    "records": 54,
+    "tests": 12,
+    "note": "Frozen exploratory sample collected before the production data-quality review. Modified cars discovered in review were removed from the production comparable archive.",
+    "variants": [
+      {
+        "name": "Median",
+        "n": 12,
+        "medianAbsolutePct": 7.58,
+        "meanAbsolutePct": 9.42,
+        "signedBiasPct": 3.11,
+        "maeUsd": 14567
+      },
+      {
+        "name": "Weights",
+        "n": 12,
+        "medianAbsolutePct": 5.78,
+        "meanAbsolutePct": 9.38,
+        "signedBiasPct": 3.92,
+        "maeUsd": 14705
+      },
+      {
+        "name": "Mileage 0.02",
+        "n": 12,
+        "medianAbsolutePct": 6.26,
+        "meanAbsolutePct": 9.38,
+        "signedBiasPct": 3.93,
+        "maeUsd": 14595
+      },
+      {
+        "name": "Mileage 0.04",
+        "n": 12,
+        "medianAbsolutePct": 6.14,
+        "meanAbsolutePct": 9.44,
+        "signedBiasPct": 3.95,
+        "maeUsd": 14598
+      },
+      {
+        "name": "Mileage 0.08",
+        "n": 12,
+        "medianAbsolutePct": 5.18,
+        "meanAbsolutePct": 9.65,
+        "signedBiasPct": 4,
+        "maeUsd": 14797
+      }
+    ]
+  },
+  "resaleChecks": {
+    "metrics": {
+      "n": 20,
+      "medianAbsolutePct": 7.75,
+      "meanAbsolutePct": 9.71,
+      "signedBiasPct": 0.1,
+      "maeUsd": 12949,
+      "rangeCoveragePct": 90
+    },
+    "rows": [
+      {
+        "year": 2021,
+        "model": "718",
+        "trim": "Cayman GT4",
+        "years": 4.02,
+        "actual": 117000,
+        "predicted": 146100,
+        "low": 105900,
+        "high": 201500,
+        "source": "https://bringatrailer.com/listing/2021-porsche-cayman-gt4-9-2/",
+        "priorSource": "https://bringatrailer.com/listing/2021-porsche-cayman-gt4-9/"
+      },
+      {
+        "year": 2021,
+        "model": "718",
+        "trim": "Spyder",
+        "years": 1.18,
+        "actual": 119500,
+        "predicted": 127600,
+        "low": 116100,
+        "high": 140200,
+        "source": "https://bringatrailer.com/listing/2021-porsche-718-spyder-17/",
+        "priorSource": "https://bringatrailer.com/listing/2021-porsche-718-spyder-6/"
+      },
+      {
+        "year": 2021,
+        "model": "718",
+        "trim": "Spyder",
+        "years": 3.89,
+        "actual": 159718,
+        "predicted": 135600,
+        "low": 99300,
+        "high": 185100,
+        "source": "https://bringatrailer.com/listing/2021-porsche-718-spyder-34/",
+        "priorSource": "https://bringatrailer.com/listing/2021-porsche-718-spyder-7/"
+      },
+      {
+        "year": 2017,
+        "model": "911",
+        "trim": "Carrera 4S",
+        "years": 3.9,
+        "actual": 109000,
+        "predicted": 100700,
+        "low": 82800,
+        "high": 122400,
+        "source": "https://bringatrailer.com/listing/2017-porsche-911-carrera-4s-coupe-29/",
+        "priorSource": "https://www.pcarmarket.com/auction/2017-porsche-911-carrera-4s-4/"
+      },
+      {
+        "year": 2022,
+        "model": "718",
+        "trim": "Cayman GT4",
+        "years": 2.99,
+        "actual": 117000,
+        "predicted": 133900,
+        "low": 105500,
+        "high": 170100,
+        "source": "https://bringatrailer.com/listing/2022-porsche-718-cayman-gt4-33/",
+        "priorSource": "https://bringatrailer.com/listing/2022-porsche-cayman-gt4-4/"
+      },
+      {
+        "year": 2020,
+        "model": "718",
+        "trim": "Cayman GT4",
+        "years": 3.51,
+        "actual": 154000,
+        "predicted": 132800,
+        "low": 100300,
+        "high": 175800,
+        "source": "https://bringatrailer.com/listing/2020-porsche-718-cayman-gt4-42/",
+        "priorSource": "https://bringatrailer.com/listing/2020-porsche-cayman-gt4-27/"
+      },
+      {
+        "year": 2021,
+        "model": "718",
+        "trim": "Cayman GT4",
+        "years": 2.61,
+        "actual": 169000,
+        "predicted": 158400,
+        "low": 128600,
+        "high": 195100,
+        "source": "https://www.pcarmarket.com/results/2021-porsche-718-cayman-gt4-8",
+        "priorSource": "https://bringatrailer.com/listing/2021-porsche-718-cayman-gt4-4/"
+      },
+      {
+        "year": 2023,
+        "model": "718",
+        "trim": "Spyder",
+        "years": 1.31,
+        "actual": 179000,
+        "predicted": 193100,
+        "low": 173800,
+        "high": 214500,
+        "source": "https://bringatrailer.com/listing/2023-porsche-718-spyder-15/",
+        "priorSource": "https://bringatrailer.com/listing/2023-porsche-718-spyder-3/"
+      },
+      {
+        "year": 2023,
+        "model": "718",
+        "trim": "Cayman GT4 RS",
+        "years": 2.7,
+        "actual": 180000,
+        "predicted": 226300,
+        "low": 182300,
+        "high": 280800,
+        "source": "https://bringatrailer.com/listing/2023-porsche-718-cayman-gt4-rs-86/",
+        "priorSource": "https://www.pcarmarket.com/results/2023-porsche-gt4-rs-1"
+      },
+      {
+        "year": 2023,
+        "model": "911",
+        "trim": "Targa 4 GTS",
+        "years": 1.38,
+        "actual": 215000,
+        "predicted": 204900,
+        "low": 191300,
+        "high": 219600,
+        "source": "https://bringatrailer.com/listing/2023-porsche-911-targa-4-gts-29/",
+        "priorSource": "https://bringatrailer.com/listing/2023-porsche-911-targa-4-gts-21/"
+      },
+      {
+        "year": 2022,
+        "model": "718",
+        "trim": "Cayman GT4",
+        "years": 1.63,
+        "actual": 134000,
+        "predicted": 135900,
+        "low": 119400,
+        "high": 154800,
+        "source": "https://bringatrailer.com/listing/2022-porsche-718-cayman-gt4-39/",
+        "priorSource": "https://www.pcarmarket.com/results/2022-porsche-718-cayman-gt4-2"
+      },
+      {
+        "year": 2024,
+        "model": "718",
+        "trim": "Cayman GT4 RS",
+        "years": 1.29,
+        "actual": 195000,
+        "predicted": 214600,
+        "low": 193500,
+        "high": 238000,
+        "source": "https://bringatrailer.com/listing/2024-porsche-718-cayman-gt4-rs-11-2/",
+        "priorSource": "https://bringatrailer.com/listing/2024-porsche-718-cayman-gt4-rs-11/"
+      },
+      {
+        "year": 2022,
+        "model": "911",
+        "trim": "Turbo S",
+        "years": 1.5,
+        "actual": 224000,
+        "predicted": 233600,
+        "low": 216700,
+        "high": 251800,
+        "source": "https://bringatrailer.com/listing/2022-porsche-911-turbo-s-coupe-79/",
+        "priorSource": "https://carsandbids.com/auctions/rkegBRgN/"
+      },
+      {
+        "year": 2022,
+        "model": "911",
+        "trim": "Carrera Cabriolet",
+        "years": 0.7,
+        "actual": 109700,
+        "predicted": 112600,
+        "low": 108700,
+        "high": 116600,
+        "source": "https://bringatrailer.com/listing/2022-porsche-911-carrera-cabriolet-12/",
+        "priorSource": "https://carsandbids.com/auctions/9a7XbAL8/"
+      },
+      {
+        "year": 2005,
+        "model": "911",
+        "trim": "Carrera S",
+        "years": 0.68,
+        "actual": 74000,
+        "predicted": 64600,
+        "low": 61200,
+        "high": 68200,
+        "source": "https://bringatrailer.com/listing/2005-porsche-911-carrera-s-coupe-74-2/",
+        "priorSource": "https://bringatrailer.com/listing/2005-porsche-911-carrera-s-coupe-74/"
+      },
+      {
+        "year": 2005,
+        "model": "911",
+        "trim": "Carrera",
+        "years": 2.51,
+        "actual": 27950,
+        "predicted": 26600,
+        "low": 21800,
+        "high": 32500,
+        "source": "https://bringatrailer.com/listing/2005-porsche-911-carrera-coupe-47/",
+        "priorSource": "https://bringatrailer.com/listing/2005-porsche-911-carrera-coupe-6speed-17/"
+      },
+      {
+        "year": 1997,
+        "model": "911",
+        "trim": "Carrera Targa",
+        "years": 3.33,
+        "actual": 88000,
+        "predicted": 80600,
+        "low": 61800,
+        "high": 105300,
+        "source": "https://bringatrailer.com/listing/1997-porsche-911-carrera-targa-37/",
+        "priorSource": "https://bringatrailer.com/listing/1997-porsche-911-carrera-targa-11/"
+      },
+      {
+        "year": 1985,
+        "model": "911",
+        "trim": "Carrera Targa",
+        "years": 3.95,
+        "actual": 94000,
+        "predicted": 89800,
+        "low": 65400,
+        "high": 123100,
+        "source": "https://bringatrailer.com/listing/1985-porsche-911-carrera-targa-45-2/",
+        "priorSource": "https://bringatrailer.com/listing/1985-porsche-911-carrera-targa-45/"
+      },
+      {
+        "year": 1986,
+        "model": "911",
+        "trim": "Carrera Targa",
+        "years": 4.62,
+        "actual": 87915,
+        "predicted": 77100,
+        "low": 53300,
+        "high": 111600,
+        "source": "https://bringatrailer.com/listing/1986-porsche-911-carrera-targa-36-2/",
+        "priorSource": "https://bringatrailer.com/listing/1986-porsche-911-carrera-targa-36/"
+      },
+      {
+        "year": 2003,
+        "model": "911",
+        "trim": "Carrera",
+        "years": 2.48,
+        "actual": 51000,
+        "predicted": 48000,
+        "low": 39400,
+        "high": 58500,
+        "source": "https://bringatrailer.com/listing/2003-porsche-911-carrera-targa-15-2/",
+        "priorSource": "https://bringatrailer.com/listing/2003-porsche-911-carrera-targa-15/"
+      }
+    ],
+    "byApproximateHorizon": {
+      "1": {
+        "n": 7,
+        "medianAbsolutePct": 6.78,
+        "meanAbsolutePct": 7.01,
+        "signedBiasPct": 2.03,
+        "maeUsd": 10543,
+        "rangeCoveragePct": 85.71
+      },
+      "3": {
+        "n": 5,
+        "medianAbsolutePct": 8.41,
+        "meanAbsolutePct": 11.94,
+        "signedBiasPct": 4.13,
+        "maeUsd": 16510,
+        "rangeCoveragePct": 80
+      },
+      "5": {
+        "n": 1,
+        "medianAbsolutePct": 12.3,
+        "meanAbsolutePct": 12.3,
+        "signedBiasPct": -12.3,
+        "maeUsd": 10815,
+        "rangeCoveragePct": 100
+      }
+    },
+    "note": "Adjacent sales of the same VIN in the archive, supplemented by seven individually sourced same-car repeat histories. Pairs span 0.5 to 5.5 years with consistent reported mileage. The projection starts from the first hammer price using actual subsequent mileage. Small, selected samples, rounded odometers, repairs and market cycles limit their predictive value."
+  },
+  "candidates": [
+    {
+      "name": "Unweighted peer median",
+      "metrics": {
+        "n": 518,
+        "medianAbsolutePct": 7.04,
+        "meanAbsolutePct": 10.32,
+        "signedBiasPct": -0.07,
+        "maeUsd": 15997,
+        "rangeCoveragePct": 74.52
+      }
+    },
+    {
+      "name": "Similarity weights",
+      "metrics": {
+        "n": 518,
+        "medianAbsolutePct": 7.02,
+        "meanAbsolutePct": 9.37,
+        "signedBiasPct": 0.13,
+        "maeUsd": 14628,
+        "rangeCoveragePct": 77.22
+      }
+    },
+    {
+      "name": "Weights and mild mileage normalization",
+      "metrics": {
+        "n": 518,
+        "medianAbsolutePct": 6.35,
+        "meanAbsolutePct": 8.81,
+        "signedBiasPct": -0.23,
+        "maeUsd": 14048,
+        "rangeCoveragePct": 77.61
+      }
+    },
+    {
+      "name": "Weights, mileage and model year",
+      "metrics": {
+        "n": 518,
+        "medianAbsolutePct": 6.07,
+        "meanAbsolutePct": 8.1,
+        "signedBiasPct": -0.29,
+        "maeUsd": 13352,
+        "rangeCoveragePct": 79.15
+      }
+    }
+  ],
+  "selected": "Weights, mileage and model year",
+  "fit": {
+    "stickerShare": 0.5,
+    "method": "weighted",
+    "mileageSlope": 0.08,
+    "yearSlope": 0.025,
+    "radius": 0.12339
+  },
+  "stickerTrial": {
+    "method": "For documented VIN sticker totals and at least two same-year, same-trim and gearbox peers with sticker totals, trial 0%, 15%, 30% or 50% retention of the sticker difference. Limit the correction to ±7% of estimated hammer. Select on at least 15 pre-cutoff predictions if both mean and median percentage error improve or tie. Compare with zero adjustment on identical held-out cars.",
+    "candidates": [
+      {
+        "stickerShare": 0,
+        "metrics": {
+          "n": 82,
+          "medianAbsolutePct": 7,
+          "meanAbsolutePct": 9.41,
+          "signedBiasPct": 0.58,
+          "maeUsd": 16154,
+          "rangeCoveragePct": 75.61
+        }
+      },
+      {
+        "stickerShare": 0.15,
+        "metrics": {
+          "n": 82,
+          "medianAbsolutePct": 6.52,
+          "meanAbsolutePct": 9.01,
+          "signedBiasPct": 0.55,
+          "maeUsd": 15440,
+          "rangeCoveragePct": 78.05
+        }
+      },
+      {
+        "stickerShare": 0.3,
+        "metrics": {
+          "n": 82,
+          "medianAbsolutePct": 6.39,
+          "meanAbsolutePct": 8.83,
+          "signedBiasPct": 0.5,
+          "maeUsd": 15069,
+          "rangeCoveragePct": 79.27
+        }
+      },
+      {
+        "stickerShare": 0.5,
+        "metrics": {
+          "n": 82,
+          "medianAbsolutePct": 5.94,
+          "meanAbsolutePct": 8.75,
+          "signedBiasPct": 0.54,
+          "maeUsd": 14881,
+          "rangeCoveragePct": 80.49
+        }
+      }
+    ],
+    "selected": 0.5,
+    "test": {
+      "n": 7,
+      "medianAbsolutePct": 2.76,
+      "meanAbsolutePct": 3.4,
+      "signedBiasPct": 1.56,
+      "maeUsd": 6428,
+      "rangeCoveragePct": 100
+    },
+    "zeroAdjustmentTest": {
+      "n": 7,
+      "medianAbsolutePct": 4.06,
+      "meanAbsolutePct": 4.86,
+      "signedBiasPct": 0.53,
+      "maeUsd": 9052,
+      "rangeCoveragePct": 100
+    }
+  },
+  "calibration": {
+    "targets": 912,
+    "scored": 518,
+    "coveragePct": 56.8,
+    "from": "2020-04-14",
+    "through": "2026-09-30",
+    "metrics": {
+      "n": 518,
+      "medianAbsolutePct": 5.88,
+      "meanAbsolutePct": 8,
+      "signedBiasPct": -0.29,
+      "maeUsd": 13150,
+      "rangeCoveragePct": 84.56
+    },
+    "byModel": {
+      "718": {
+        "n": 362,
+        "medianAbsolutePct": 5.51,
+        "meanAbsolutePct": 7.2,
+        "signedBiasPct": 1.28,
+        "maeUsd": 8514,
+        "rangeCoveragePct": 87.02
+      },
+      "911": {
+        "n": 156,
+        "medianAbsolutePct": 6.42,
+        "meanAbsolutePct": 9.86,
+        "signedBiasPct": -3.94,
+        "maeUsd": 23907,
+        "rangeCoveragePct": 78.85
+      }
+    }
+  },
+  "test": {
+    "targets": 103,
+    "scored": 69,
+    "coveragePct": 66.99,
+    "from": "2026-10-01",
+    "through": "2026-12-02",
+    "metrics": {
+      "n": 69,
+      "medianAbsolutePct": 6.21,
+      "meanAbsolutePct": 8.33,
+      "signedBiasPct": -0.73,
+      "maeUsd": 13513,
+      "rangeCoveragePct": 89.86
+    },
+    "byModel": {
+      "718": {
+        "n": 13,
+        "medianAbsolutePct": 3.9,
+        "meanAbsolutePct": 6.47,
+        "signedBiasPct": -6.06,
+        "maeUsd": 8664,
+        "rangeCoveragePct": 84.62
+      },
+      "911": {
+        "n": 56,
+        "medianAbsolutePct": 6.57,
+        "meanAbsolutePct": 8.76,
+        "signedBiasPct": 0.51,
+        "maeUsd": 14639,
+        "rangeCoveragePct": 91.07
+      }
+    }
+  },
+  "baseline": {
+    "targets": 103,
+    "scored": 69,
+    "coveragePct": 66.99,
+    "from": "2026-10-01",
+    "through": "2026-12-02",
+    "metrics": {
+      "n": 69,
+      "medianAbsolutePct": 8.58,
+      "meanAbsolutePct": 12.01,
+      "signedBiasPct": -0.18,
+      "maeUsd": 19738,
+      "rangeCoveragePct": 76.81
+    },
+    "byModel": {
+      "718": {
+        "n": 13,
+        "medianAbsolutePct": 7.29,
+        "meanAbsolutePct": 8.68,
+        "signedBiasPct": -3.83,
+        "maeUsd": 10350,
+        "rangeCoveragePct": 76.92
+      },
+      "911": {
+        "n": 56,
+        "medianAbsolutePct": 9.38,
+        "meanAbsolutePct": 12.78,
+        "signedBiasPct": 0.67,
+        "maeUsd": 21918,
+        "rangeCoveragePct": 76.79
+      }
+    }
+  },
+  "method": "The first 54-sale 718 pilot compared five approaches. Calibration chooses the lowest median absolute percentage error through 2026-09-30. Each target uses only sales strictly before its day, excluding its VIN; only VIN-identified sales enter the trial. Final testing starts 2026-10-01 on first-seen VINs outside the pilot. Previously completed test-period auctions can inform later valuations. Prices are winning bids. Range coverage is measured in buyer-equivalent dollars. Rounded USD MAE and signed bias supplement median error.",
+  "limitations": "A curated enthusiast-auction sample. Only configurations with sufficiently recent exact peers can be scored. Dealer retail transactions, CPO premiums and future resale values have no independent holdout. Forecasts use scenarios; their ranges are not statistical confidence intervals.",
+  "historicalExamples": [
+    {
+      "date": "2026-11-30",
+      "model": "911",
+      "trim": "Speedster",
+      "source": "https://bringatrailer.com/listing/2019-porsche-911-speedster-111/",
+      "actual": 530000,
+      "predicted": 476213,
+      "comps": 8,
+      "stickerComps": 0
+    },
+    {
+      "date": "2026-11-30",
+      "model": "911",
+      "trim": "Carrera 4S Cabriolet",
+      "source": "https://www.pcarmarket.com/results/2019-porsche-911-carrera-4s-cabriolet/",
+      "actual": 95000,
+      "predicted": 107211,
+      "comps": 5,
+      "stickerComps": 0
+    },
+    {
+      "date": "2026-12-01",
+      "model": "911",
+      "trim": "Turbo S",
+      "source": "https://carsandbids.com/auctions/KPQom1Y2/",
+      "actual": 194992,
+      "predicted": 221955,
+      "comps": 12,
+      "stickerComps": 0
+    },
+    {
+      "date": "2026-12-02",
+      "model": "911",
+      "trim": "Carrera",
+      "source": "https://bringatrailer.com/listing/2003-porsche-911-carrera-coupe-56/",
+      "actual": 45250,
+      "predicted": 38302,
+      "comps": 8,
+      "stickerComps": 0
+    },
+    {
+      "date": "2026-12-02",
+      "model": "718",
+      "trim": "Boxster GTS 4.0",
+      "source": "https://bringatrailer.com/listing/2023-porsche-718-boxster-gts-4-0-12/",
+      "actual": 94000,
+      "predicted": 91494,
+      "comps": 12,
+      "stickerComps": 1
+    }
+  ]
+}
