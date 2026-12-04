@@ -1,6 +1,6 @@
 # Apex Ledger
 
-An installable U.S. Porsche 718 and 911 appraisal workbook. Open the [hosted app](https://apex-ledger-porsche.asar1111.chatgpt.site) or serve the public directory locally. In iPhone Safari, use **Share → Add to Home Screen**.
+An installable U.S. Porsche 718 and 911 appraisal workbook. Open the [live GitHub Pages app](https://asre1212.github.io/porsche/) or serve the public directory locally. In iPhone Safari, use **Share → Add to Home Screen**.
 
 ## Use the desk
 

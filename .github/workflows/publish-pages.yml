@@ -6,9 +6,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
-  id-token: write
 
 concurrency:
   group: appraisal-pages
@@ -17,9 +16,6 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,9 +24,22 @@ jobs:
       - run: npm test
       - run: node --test scripts/refresh-weekly.test.mjs
       - run: node scripts/build.mjs
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: public
-      - name: Deploy
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Update the configured publishing branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch origin gh-pages
+          pages_dir="$RUNNER_TEMP/appraisal-pages"
+          git worktree add --detach "$pages_dir" FETCH_HEAD
+          rsync -a --delete --exclude=.git public/ "$pages_dir/"
+          git -C "$pages_dir" add --all
+          if git -C "$pages_dir" diff --cached --quiet; then
+            echo 'Published branch already matches the verified app.'
+            exit 0
+          fi
+          git -C "$pages_dir" config user.name 'github-actions[bot]'
+          git -C "$pages_dir" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C "$pages_dir" commit -m "Publish appraisal app from $GITHUB_SHA"
+          git -C "$pages_dir" push origin HEAD:gh-pages
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
