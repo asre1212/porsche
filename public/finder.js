@@ -23,6 +23,25 @@ function listingId(url) {
   return url?.match(/([\da-z]{6})$/i)?.[1].toUpperCase() ?? null;
 }
 
+// Short and descriptive Finder URLs share the same vehicle ID. Select one
+// complete dated record; never combine prices or equipment across vehicles.
+export function findListingSnapshot(input, snapshots) {
+  const id = listingId(normalizeFinderUrl(input));
+  const candidates = snapshots.filter(row => {
+    if (row?.id !== id || !/^\d{4}-\d{2}-\d{2}$/.test(row.asOf) ||
+        !['718', '911'].includes(row.model) || !row.trim || !Number.isInteger(row.year) ||
+        !Number.isFinite(row.ask) || row.ask <= 0 || !Number.isFinite(row.miles) || row.miles < 0) return false;
+    try { return listingId(normalizeFinderUrl(row.url)) === id; } catch { return false; }
+  });
+  candidates.sort((a,b) => b.asOf.localeCompare(a.asOf) ||
+    (b.lastRead || '').localeCompare(a.lastRead || '') ||
+    Number(!!b.msrp) - Number(!!a.msrp) ||
+    (b.options?.length ?? 0) - (a.options?.length ?? 0));
+  if (!candidates.length) return null;
+  const fullLink = candidates.find(row => normalizeFinderUrl(row.url).split('/').pop().length > 6);
+  return { ...candidates[0], url: fullLink?.url ?? candidates[0].url, dataSource: 'snapshot' };
+}
+
 function decodeEntities(text) {
   const common = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ', reg: '®', ndash: '–', mdash: '—' };
   return text.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (original, key) => {

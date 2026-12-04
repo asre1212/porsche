@@ -10,7 +10,7 @@ The appraisal gives a Good, Fair or Bad price verdict, a fair range and an openi
 
 Dealer asking-price snapshots appear beneath comparable sales for matching configurations. They provide a separate comparison for dealer negotiations.
 
-The last car, selected options and manually added comparables stay in local browser storage. The app works offline after the first complete online load. Live Finder imports use the public Jina Reader endpoint. A sold, removed or restricted listing can prevent automated import. A copied Finder page can also be parsed locally. Dated examples remain available offline.
+The last car, selected options and manually added comparables stay in local browser storage. The app works offline after the first complete online load. Live Finder imports use the public Jina Reader endpoint. When the reader is unavailable, a matching dated Finder record supplies the advertised price, odometer and available equipment. The app labels it historical. Explicitly sold or unlisted cars require opening the historical view. The last 30 successful link imports can also be recovered on the same device. A copied Finder page can be parsed locally for cars without a saved record. Dated examples remain available offline.
 
 ## Evidence and maintenance
 

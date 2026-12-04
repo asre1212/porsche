@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { normalizeFinderUrl, parseListing, importListing } from '../public/finder.js';
+import { normalizeFinderUrl, parseListing, importListing, findListingSnapshot } from '../public/finder.js';
 
 const fixture = name => new URL('./fixtures/' + name, import.meta.url);
 const pages = JSON.parse(await readFile(fixture('finder-pages.json'), 'utf8'));
@@ -125,4 +125,44 @@ test('handles cancellation and a stalled response', async () => {
   const ctrl = new AbortController(); ctrl.abort();
   await assert.rejects(importListing(carUrl,{fetchImpl:waitForSignal, signal:ctrl.signal}),expectedError('aborted'));
   await assert.rejects(importListing(carUrl,{fetchImpl:waitForSignal,timeoutMs:10}),expectedError('aborted'));
+});
+
+
+const retail = JSON.parse(await readFile(new URL('../public/data/retail.json', import.meta.url), 'utf8'));
+const dealerSnapshots = retail.rows.map(row => ({ ...row, asOf: retail.asOf }));
+const archive = [...snapshots, ...dealerSnapshots];
+
+test('both Finder URL forms recover each uniquely identified archived vehicle', () => {
+  for (const row of archive) {
+    const long = findListingSnapshot(row.url, archive);
+    const short = findListingSnapshot('https://finder.porsche.com/us/en-US/details/' + row.id + '?source=test', archive);
+    assert.deepEqual(short, long);
+    assert.equal(long.id, row.id);
+    assert.equal(long.vin, row.vin ?? long.vin);
+    assert.equal(long.model, row.model);
+    assert.equal(long.year, row.year);
+    assert.equal(long.dataSource, 'snapshot');
+    assert.equal(long.ask, row.ask);
+    assert.equal(long.miles, row.miles);
+    assert.equal(long.trim, row.trim);
+    assert.ok(long.options.length > 0);
+  }
+});
+
+test('snapshot matching excludes foreign URLs, absent records and mismatched record URLs', () => {
+  const row = dealerSnapshots[0];
+  assert.throws(() => findListingSnapshot(row.url.replace('finder.porsche.com', 'example.com'), archive), expectedError('url'));
+  assert.equal(findListingSnapshot(row.url, []), null);
+  assert.equal(findListingSnapshot(row.url, [{...row,url:dealerSnapshots[1].url}]), null);
+  assert.equal(findListingSnapshot(row.url, [{...row,asOf:null}]), null);
+});
+
+test('the latest capture wins with its own recorded price and options', () => {
+  const row = snapshots[0];
+  const newer = {...row, asOf:'2027-01-02', ask:109900, options:undefined, msrp:undefined};
+  const hit = findListingSnapshot(row.url, [newer,row]);
+  assert.equal(hit.ask,109900);
+  assert.equal(hit.options,undefined);
+  const closed = {...row, unlisted:true, lastRead:'2026-12-04T22:30:00.000Z'};
+  assert.equal(findListingSnapshot(row.url, [row,closed]).unlisted,true);
 });

@@ -1,6 +1,12 @@
 import { appraise, forecast, MODEL_NOTES, FORECAST_SOURCES } from "./model.js";
 import { cachedRelease, checkMarketUpdate } from "./market-data.js";
-import { importListing, parseListing } from "./finder.js";
+import {
+  FinderError,
+  findListingSnapshot,
+  importListing,
+  normalizeFinderUrl,
+  parseListing,
+} from "./finder.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (value) =>
@@ -111,7 +117,9 @@ let catalog,
   options = [],
   spec,
   archiveLimit = 35,
-  importSequence = 0;
+  importSequence = 0,
+  activeImport = null,
+  deviceListings = [];
 const allSales = () => [...sales, ...localSales];
 function normalizedTrim(v) {
   return clean(
@@ -199,7 +207,13 @@ function renderInputs() {
   const l = car.listing;
   $("url").value = l?.url || "";
   $("source-note").innerHTML = l
-    ? (car.exampleId ? "Example snapshot" : "Finder import") +
+    ? (car.exampleId
+        ? "Example snapshot"
+        : l.dataSource === "snapshot"
+          ? "Historical Finder snapshot"
+          : l.dataSource === "pasted"
+            ? "Copied Finder listing"
+            : "Finder import") +
       " · " +
       esc(l.asOf || "Date unavailable") +
       " · " +
@@ -315,6 +329,13 @@ function factory() {
           (car.delivery == null ? "Delivery excluded." : "Delivery included.") +
           " Confirm the build against its sticker.",
   );
+  if (
+    car.listing?.dataSource === "snapshot" &&
+    !Array.isArray(car.listing?.options)
+  ) {
+    $("msrp-note").textContent +=
+      " The saved listing has no equipment breakdown.";
+  }
   return car.sticker ?? subtotal;
 }
 function table(head, rows) {
@@ -405,6 +426,10 @@ function renderResult() {
           (result.reason || "")
       : result.reason || "Enter vehicle details to find comparable sales.",
   );
+  if (car.listing?.dataSource === "snapshot" && car.listing.ask === car.ask) {
+    $("support").textContent +=
+      " Rating uses the asking price recorded on " + car.listing.asOf + ".";
+  }
   t("comp-count", result.comps.length + " matched");
   t(
     "comp-basis",
@@ -711,6 +736,15 @@ function applyListing(l, exampleId) {
   $("url").value = l.url || "";
   renderInputs();
 }
+function rememberListing(listing) {
+  const stamped = { ...listing, lastRead: new Date().toISOString() };
+  deviceListings = [
+    stamped,
+    ...deviceListings.filter((row) => row.id !== listing.id),
+  ].slice(0, 30);
+  save(key + "-finder", deviceListings);
+}
+
 function importStatus(msg, kind = "") {
   t("import-status", msg);
   $("use-snapshot").hidden = true;
@@ -718,15 +752,48 @@ function importStatus(msg, kind = "") {
 }
 async function doImport(e) {
   e?.preventDefault();
+  activeImport?.abort();
+  activeImport = new AbortController();
   const seq = ++importSequence;
+  const input = $("url").value.trim();
+  let previous = null;
   const btn = $("import-btn");
   btn.disabled = true;
   t("import-btn", "Reading…");
   importStatus("Reading the Finder listing. This can take a few seconds.");
   try {
-    const l = await importListing($("url").value.trim());
+    const dealerRows =
+      retail?.rows.map((row) => ({ ...row, asOf: retail.asOf })) ?? [];
+    previous = findListingSnapshot(input, [
+      ...examples,
+      ...dealerRows,
+      ...deviceListings,
+    ]);
+    if (navigator.onLine === false)
+      throw new FinderError(
+        "network",
+        "An internet connection is needed to read a new Finder listing.",
+      );
+    // Finder sometimes serves its full detail URL when the shared ID URL fails.
+    const url = normalizeFinderUrl(input);
+    const liveUrl =
+      previous && /^\w{6}$/i.test(url.split("/").pop()) ? previous.url : url;
+    const l = await importListing(liveUrl, { signal: activeImport.signal });
     if (seq !== importSequence) return;
+    if (l.unlisted) {
+      previous = findListingSnapshot(input, [
+        ...(previous ? [previous] : []),
+        { ...l, lastRead: new Date().toISOString() },
+      ]);
+      throw new FinderError(
+        "unavailable",
+        "Porsche marks this listing unlisted.",
+      );
+    }
     applyListing(l, null);
+    if (l.id && l.year && l.ask > 0 && Number.isFinite(l.miles)) {
+      rememberListing(l);
+    }
     importStatus(
       l.year
         ? "Imported " +
@@ -744,26 +811,41 @@ async function doImport(e) {
         "Unable to read this listing. Paste the listing text to continue.",
       "error",
     );
-    const id = $("url")
-      .value.split(/[?#]/)[0]
-      .match(/([a-z0-9]{6})\/?$/i)?.[1]
-      ?.toUpperCase();
-    const previous =
-      err.code !== "url" && examples.find((row) => row.id === id);
     if (previous) {
-      const offline = $("use-snapshot");
-      offline.hidden = false;
-      offline.textContent = "Open " + previous.asOf + " snapshot";
-      offline.onclick = () => {
-        stopImport();
-        applyListing(previous, previous.id);
+      if (err.code === "unavailable") {
+        previous = { ...previous, unlisted: true };
+        rememberListing(previous);
+      }
+      const openSnapshot = () => {
+        applyListing(previous, null);
         importStatus(
-          "Historical Finder snapshot. Current availability and price could not be confirmed.",
+          "Loaded a Finder snapshot dated " +
+            previous.asOf +
+            ". Confirm the advertised price and availability with the dealer.",
         );
       };
+      if (
+        !previous.unlisted &&
+        [
+          "network",
+          "rate",
+          "restricted",
+          "aborted",
+          "incomplete",
+          "format",
+        ].includes(err.code)
+      ) {
+        openSnapshot();
+      } else if (err.code === "unavailable" || previous.unlisted) {
+        const offline = $("use-snapshot");
+        offline.hidden = false;
+        offline.textContent = "View historical listing from " + previous.asOf;
+        offline.onclick = openSnapshot;
+      }
     }
   } finally {
     if (seq === importSequence) {
+      activeImport = null;
       btn.disabled = false;
       t("import-btn", "Import listing");
     }
@@ -771,11 +853,17 @@ async function doImport(e) {
 }
 function stopImport() {
   importSequence++;
+  activeImport?.abort();
+  activeImport = null;
   $("import-btn").disabled = false;
   t("import-btn", "Import listing");
 }
 function bind() {
   $("link-form").onsubmit = doImport;
+  $("url").oninput = () => {
+    stopImport();
+    importStatus("Import the link to load this vehicle.");
+  };
   const box = document.querySelector(".import-bar");
   box.ondragover = (e) => {
     e.preventDefault();
@@ -982,6 +1070,8 @@ async function start() {
       new Option(e.year + " " + e.trim + " · " + usd(e.ask), e.id),
     );
   const saved = read(key, null);
+  deviceListings = read(key + "-finder", []);
+  if (!Array.isArray(deviceListings)) deviceListings = [];
   localSales = read(key + "-sales", []);
   if (!Array.isArray(localSales)) localSales = [];
   if (saved && ["718", "911"].includes(saved.model)) {
