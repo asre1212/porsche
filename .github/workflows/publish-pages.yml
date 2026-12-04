@@ -32,7 +32,7 @@ jobs:
           git fetch origin gh-pages
           pages_dir="$RUNNER_TEMP/appraisal-pages"
           git worktree add --detach "$pages_dir" FETCH_HEAD
-          rsync -a --delete --exclude=.git public/ "$pages_dir/"
+          rsync -a --checksum --delete --exclude=.git public/ "$pages_dir/"
           git -C "$pages_dir" add --all
           if git -C "$pages_dir" diff --cached --quiet; then
             echo 'Published branch already matches the verified app.'
