@@ -36,3 +36,9 @@ Eight U.S. Finder URLs were entered through the app at a 390 px viewport using t
 | 95P67D | Reader restricted, offered browser import | — | — |
 
 The Chantilly listing was also opened directly in a browser. A Chromium replay of its captured Finder HTML verified the bookmark handoff retained its VIN, manual transmission, advertised ask, odometer and 35 selected options. Safari on physical iPhone was not tested. Reader availability and prices change over time.
+
+### Sacramento Boxster and reader outages
+
+The short Finder link [NKKV79](https://finder.porsche.com/us/en-US/details/NKKV79) opened in a browser, while the reader returned a checkpoint. The December 5 capture records VIN WP0CD2A89SK230595, a 2025 718 Boxster GTS 4.0 with PDK, 9,686 miles, 20 listed options and a $140,049 headline ask including $172 in disclosed fees. [Sacramento dealer inventory](https://sacramento.porsche.com/en/inventory/porsche/search?condition=used&page=5) independently showed the matching VIN, mileage and fee-inclusive ask.
+
+The import tests cover a reader HTTP 503, a failed browser fetch and a stalled rich request followed by a working text rendition. The browser test forces both requests to fail for the Sacramento URL, verifies the dated vehicle record, then tries an unknown ID and verifies that the previous car’s price is hidden.
