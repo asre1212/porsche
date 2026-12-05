@@ -194,6 +194,7 @@ function refreshSelectors() {
   );
 }
 function renderInputs() {
+  showCarResults(true);
   refreshSelectors();
   for (const id of [
     "ask",
@@ -772,6 +773,10 @@ function rememberListing(listing) {
   save(key + "-finder", deviceListings);
 }
 
+function showCarResults(show) {
+  $("vehicle-results").hidden = !show;
+  $("restore-car").hidden = show;
+}
 function importStatus(msg, kind = "") {
   $("open-finder").hidden = true;
   t("import-status", msg);
@@ -785,6 +790,8 @@ async function doImport(e) {
   const seq = ++importSequence;
   const input = $("url").value.trim();
   let previous = null;
+  showCarResults(false);
+  $("paste-form").hidden = true;
   const btn = $("import-btn");
   btn.disabled = true;
   t("import-btn", "Reading…");
@@ -806,7 +813,10 @@ async function doImport(e) {
     const url = normalizeFinderUrl(input);
     const liveUrl =
       previous && /^\w{6}$/i.test(url.split("/").pop()) ? previous.url : url;
-    const l = await importListing(liveUrl, { signal: activeImport.signal });
+    const l = await importListing(liveUrl, {
+      signal: activeImport.signal,
+      timeoutMs: previous ? 8000 : 30000,
+    });
     if (seq !== importSequence) return;
     if (l.unlisted) {
       previous = findListingSnapshot(input, [
@@ -865,6 +875,7 @@ async function doImport(e) {
     if (
       !previous &&
       [
+        "denied",
         "restricted",
         "rate",
         "network",
@@ -874,11 +885,13 @@ async function doImport(e) {
         "aborted",
       ].includes(err.code)
     ) {
-      $("paste-form").hidden = false;
       $("open-finder").href = normalizeFinderUrl(input);
       $("open-finder").hidden = false;
     }
-    if (!previous && err.code !== "url") $("import-status").append(" The appraisal below still shows " + $("vehicle-title").textContent + ".");
+    if (err.code !== "url") {
+      const id = normalizeFinderUrl(input).slice(-6).toUpperCase();
+      $("import-status").prepend(id + " · ");
+    }
     if (previous) {
       if (err.code === "unavailable") {
         previous = { ...previous, unlisted: true };
@@ -898,6 +911,7 @@ async function doImport(e) {
         [
           "network",
           "rate",
+          "denied",
           "restricted",
           "aborted",
           "incomplete",
@@ -947,11 +961,25 @@ function bind() {
       $("bookmark-address").select();
     }
   };
-  $("view-price").onclick = () => $("vehicle-title").focus();
+  $("restore-car").onclick = () => {
+    stopImport();
+    setEntryMode("finder");
+    renderInputs();
+    $("paste-form").hidden = true;
+    importStatus("Previous appraisal restored.");
+  };
+  $("view-price").onclick = () => {
+    showCarResults(true);
+    $("vehicle-title").focus();
+  };
   for (const button of document.querySelectorAll("[data-mode]")) {
     button.onclick = () => {
       stopImport();
       setEntryMode(button.dataset.mode);
+      if (button.dataset.mode !== "finder") {
+        showCarResults(true);
+        importStatus("");
+      }
     };
   }
   $("link-form").onsubmit = doImport;
@@ -1158,7 +1186,12 @@ const draftFields = [
   "sale-url",
 ];
 function saveUpdateView() {
-  if ($("app").hidden || activeImport || !$("use-snapshot").hidden)
+  if (
+    $("app").hidden ||
+    activeImport ||
+    $("vehicle-results").hidden ||
+    !$("use-snapshot").hidden
+  )
     return false;
   const view = {
     car,

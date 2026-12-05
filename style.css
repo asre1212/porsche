@@ -784,8 +784,17 @@ footer {
 .fallback-action {
   grid-column: 1/-1;
 }
+.fallback-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 16px;
+}
+.fallback-action a,
 .fallback-action button {
-  margin-top: 9px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 /* Price check workspace */
