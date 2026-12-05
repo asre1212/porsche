@@ -205,7 +205,7 @@ function renderInputs() {
   $("custom-option").value = "";
   $("example").value = car.exampleId || "";
   const l = car.listing;
-  $("url").value = l?.url || "";
+  $("url").value = car.exampleId ? "" : l?.url || "";
   $("source-note").innerHTML = l
     ? (car.exampleId
         ? "Example snapshot"
@@ -219,7 +219,7 @@ function renderInputs() {
       " · " +
       (l.url ? link(l.url, "View listing") : "Copied page text") +
       (l.unlisted ? " · Unlisted" : "")
-    : "Enter the configuration and advertised price.";
+    : "Manual entry";
   $("import-facts").textContent = l
     ? [
         l.vin && "VIN " + l.vin,
@@ -383,7 +383,7 @@ function renderResult() {
     : result;
   const outlook = forecast(v, anchor, today);
   const has = Number.isFinite(result.value);
-  document.querySelector(".desk").classList.toggle("priced", has);
+  t("asking", usd(car.ask));
   t(
     "grade",
     result.verdict === "Unrated" ? "Unrated" : result.verdict + " price",
@@ -422,14 +422,9 @@ function renderResult() {
       ? result.confidence +
           " confidence · " +
           result.comps.length +
-          " matched sales. " +
-          (result.reason || "")
+          " matched sales"
       : result.reason || "Enter vehicle details to find comparable sales.",
   );
-  if (car.listing?.dataSource === "snapshot" && car.listing.ask === car.ask) {
-    $("support").textContent +=
-      " Rating uses the asking price recorded on " + car.listing.asOf + ".";
-  }
   t("comp-count", result.comps.length + " matched");
   t(
     "comp-basis",
@@ -455,16 +450,30 @@ function renderResult() {
   t(
     "forecast-basis",
     outlook.length
-      ? (askScenario
-          ? "If purchased at the asking price, "
-          : "Planning scenario from the market estimate at ") +
+      ? (askScenario ? "From asking price" : "From market estimate") +
+          " · " +
           number(car.annualMiles ?? 5000) +
-          " mi/year. Ranges reflect uncertainty."
-      : "A supported market estimate is needed for the ownership projection.",
+          " mi/year"
+      : "Enter a price and mileage for a projection.",
   );
+  $("horizons").innerHTML = outlook.length
+    ? '<div class="year-values">' +
+      outlook
+        .map(
+          (r) =>
+            "<div><span>Year " +
+            r.years +
+            "</span><strong>" +
+            usd(r.value) +
+            "</strong></div>",
+        )
+        .join("") +
+      "</div>" +
+      outlookChart(anchor, outlook)
+    : "";
+  document.querySelector(".forecast-more").hidden = !outlook.length;
   $("outlook").innerHTML = outlook.length
-    ? outlookChart(anchor, outlook) +
-      table(
+    ? table(
         ["Horizon", "Est. value", "Value range", "Loss¹"],
         outlook.map((r) => [
           r.years + " year" + (r.years === 1 ? "" : "s"),
@@ -690,12 +699,24 @@ function renderMethod() {
       .map(([u, s]) => link(u, s))
       .join("") +
     '<a href="./data/CATALOG-LICENSE.txt">Attribution &amp; license</a><a href="./data/catalog.json">Catalog data</a></div>';
+  for (const heading of $("model-info").querySelectorAll("h3")) {
+    const group = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = heading.textContent;
+    group.append(summary);
+    heading.before(group);
+    while (heading.nextSibling && heading.nextSibling.nodeName !== "H3") {
+      group.append(heading.nextSibling);
+    }
+    heading.remove();
+  }
 }
 function showView() {
   const hash = location.hash.slice(1);
   const id = ["appraisal", "sales", "method"].includes(hash)
     ? hash
     : "appraisal";
+  document.querySelector(".hero").hidden = id !== "appraisal";
   for (const sec of document.querySelectorAll(".view"))
     sec.hidden = sec.id !== id;
   for (const a of document.querySelectorAll("nav a")) {
@@ -703,7 +724,7 @@ function showView() {
     else a.removeAttribute("aria-current");
   }
   if (id === "sales") renderArchive();
-  if (id === "method") renderMethod();
+  if (id === "method" && !$("model-info").childElementCount) renderMethod();
 }
 function applyListing(l, exampleId) {
   const fresh = blank();
@@ -858,7 +879,21 @@ function stopImport() {
   $("import-btn").disabled = false;
   t("import-btn", "Import listing");
 }
+function setEntryMode(mode) {
+  for (const button of document.querySelectorAll("[data-mode]")) {
+    const active = button.dataset.mode === mode;
+    button.setAttribute("aria-pressed", String(active));
+    $(button.getAttribute("aria-controls")).hidden = !active;
+  }
+}
 function bind() {
+  $("view-price").onclick = () => $("vehicle-title").focus();
+  for (const button of document.querySelectorAll("[data-mode]")) {
+    button.onclick = () => {
+      stopImport();
+      setEntryMode(button.dataset.mode);
+    };
+  }
   $("link-form").onsubmit = doImport;
   $("url").oninput = () => {
     stopImport();
@@ -871,6 +906,7 @@ function bind() {
   };
   box.ondragleave = () => box.classList.remove("dragging");
   box.ondrop = (e) => {
+    setEntryMode("finder");
     e.preventDefault();
     box.classList.remove("dragging");
     const url = (
@@ -912,9 +948,7 @@ function bind() {
     if (l) {
       stopImport();
       applyListing(l, l.id);
-      importStatus(
-        "Loaded a dated Finder example. Use Import listing to check the current page.",
-      );
+      importStatus("Example loaded.");
     }
   };
   $("reset").onclick = () => {
@@ -1100,6 +1134,7 @@ async function start() {
   checkMarketUpdate(validation, (release) => {
     validation = release.validation;
     sales = release.sales;
+    $("model-info").replaceChildren();
     renderResult();
     showView();
   });

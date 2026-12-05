@@ -33,11 +33,7 @@
       <section class="hero">
         <div>
           <p class="eyebrow"><i></i> Porsche 718 &amp; 911</p>
-          <h1>Market appraisal</h1>
-          <p>
-            Compare a U.S. listing with completed sales and price your next
-            offer.
-          </p>
+          <h1>Price check</h1>
         </div>
         <figure>
           <img
@@ -54,213 +50,234 @@
       <div id="app" hidden>
         <section id="appraisal" class="view">
           <div class="import-bar">
-            <form id="link-form">
-              <label for="url">Porsche Finder link</label>
-              <div class="input-action">
-                <input
-                  id="url"
-                  type="url"
-                  inputmode="url"
-                  placeholder="Paste or drop a Finder listing URL"
-                  autocomplete="off"
-                /><button id="import-btn" class="primary">
-                  Import listing
+            <div
+              class="entry-modes"
+              role="group"
+              aria-label="Choose vehicle input"
+            >
+              <button
+                type="button"
+                data-mode="finder"
+                aria-controls="finder-entry"
+                aria-pressed="true"
+              >
+                Finder link</button
+              ><button
+                type="button"
+                data-mode="manual"
+                aria-controls="vehicle-entry"
+                aria-pressed="false"
+              >
+                Manual entry</button
+              ><button
+                type="button"
+                data-mode="examples"
+                aria-controls="example-entry"
+                aria-pressed="false"
+              >
+                Examples
+              </button>
+            </div>
+            <div id="finder-entry">
+              <form id="link-form">
+                <label for="url" class="sr-only">Porsche Finder link</label>
+                <div class="input-action">
+                  <input
+                    id="url"
+                    type="url"
+                    inputmode="url"
+                    placeholder="Paste a Porsche Finder link"
+                    autocomplete="off"
+                  /><button id="import-btn" class="primary">
+                    Import listing
+                  </button>
+                </div>
+              </form>
+              <div class="subrow">
+                <span id="import-status" role="status"></span
+                ><button class="text-btn" id="toggle-paste" type="button">
+                  Paste listing text
                 </button>
               </div>
-            </form>
-            <div class="examples">
-              <label for="example">Worked examples</label
+              <div class="fallback-action">
+                <button type="button" id="use-snapshot" class="text-btn" hidden>
+                  Open dated snapshot
+                </button>
+              </div>
+              <form id="paste-form" hidden>
+                <label for="paste-text">Copied Porsche Finder listing</label
+                ><textarea
+                  id="paste-text"
+                  placeholder="Copy the listing title, price, mileage and equipment from Porsche Finder."
+                  rows="4"
+                  required
+                ></textarea
+                ><button class="secondary">Read text</button>
+              </form>
+            </div>
+            <div class="examples" id="example-entry" hidden="">
+              <label for="example">Example vehicle</label
               ><select id="example">
                 <option value="">Choose a listing</option>
               </select>
             </div>
-            <div class="subrow">
-              <span id="import-status" role="status"
-                >Listing links are read through Jina Reader.</span
-              ><button class="text-btn" id="toggle-paste" type="button">
-                Paste listing text
+            <section class="entry-fields" id="vehicle-entry" hidden="">
+              <div class="panel-head">
+                <h2>Vehicle details</h2>
+                <button class="text-btn" id="reset" type="button">Clear</button>
+              </div>
+              <div class="fields">
+                <label
+                  >Model family<select id="family">
+                    <option>718</option>
+                    <option>911</option>
+                  </select></label
+                ><label>Model year<select id="year"></select></label
+                ><label class="wide">Submodel<select id="trim"></select></label
+                ><label
+                  >Asking price ($)<input
+                    type="number"
+                    inputmode="numeric"
+                    min="1"
+                    step="1"
+                    id="ask"
+                    placeholder="Enter price" /></label
+                ><label
+                  >Mileage (mi)<input
+                    type="number"
+                    inputmode="numeric"
+                    min="0"
+                    step="1"
+                    id="miles"
+                    placeholder="Enter mileage" /></label
+                ><label
+                  >Transmission<select id="transmission">
+                    <option value="">Unknown</option>
+                    <option>Manual</option>
+                    <option>PDK</option>
+                    <option>Tiptronic</option>
+                    <option>Automatic</option>
+                  </select></label
+                ><label
+                  >Annual driving (mi)<input
+                    type="number"
+                    id="annualMiles"
+                    inputmode="numeric"
+                    min="0"
+                    max="100000"
+                    step="1"
+                /></label>
+              </div>
+              <details id="terms">
+                <summary>Condition &amp; price adjustments</summary>
+                <div class="detail-body">
+                  <label
+                    >Value adjustment ($)<input
+                      type="number"
+                      inputmode="decimal"
+                      id="adjustment"
+                      step="1"
+                      placeholder="0"
+                  /></label>
+                  <div id="import-facts" class="note"></div>
+                </div>
+              </details>
+              <button type="button" class="primary view-price" id="view-price">
+                View appraisal
               </button>
-            </div>
-            <div class="fallback-action">
-              <button type="button" id="use-snapshot" class="text-btn" hidden>
-                Open dated snapshot
-              </button>
-            </div>
-            <form id="paste-form" hidden>
-              <label for="paste-text">Copied Porsche Finder listing</label
-              ><textarea
-                id="paste-text"
-                placeholder="Copy the listing title, price, mileage and equipment from Porsche Finder."
-                rows="4"
-                required
-              ></textarea
-              ><button class="secondary">Read text</button>
-            </form>
+            </section>
           </div>
           <div class="desk">
-            <div class="car-column">
-              <section class="panel">
-                <div class="panel-head">
-                  <h2>Vehicle details</h2>
-                  <button class="text-btn" id="reset" type="button">
-                    Clear
-                  </button>
+            <section class="valuation" aria-label="Market valuation">
+              <p id="vehicle-title" tabindex="-1"></p>
+              <div class="valuation-head">
+                <div class="eyebrow">Auction estimate</div>
+                <span class="grade" id="grade"></span>
+              </div>
+              <h2 id="market-value"></h2>
+              <div class="range"><span id="range-bar"></span></div>
+              <div class="range-labels">
+                <span id="range-low"></span><span id="range-high"></span>
+              </div>
+              <div class="quote-row">
+                <div>
+                  <span>Asking price</span><strong id="asking"></strong>
                 </div>
-                <p id="source-note" class="note"></p>
-                <div class="fields">
-                  <label
-                    >Model family<select id="family">
-                      <option>718</option>
-                      <option>911</option>
-                    </select></label
-                  ><label>Model year<select id="year"></select></label
-                  ><label class="wide"
-                    >Submodel<select id="trim"></select></label
-                  ><label
-                    >Asking price ($)<input
-                      type="number"
-                      inputmode="numeric"
-                      min="1"
-                      step="1"
-                      id="ask"
-                      placeholder="Enter price" /></label
-                  ><label
-                    >Mileage (mi)<input
-                      type="number"
-                      inputmode="numeric"
-                      min="0"
-                      step="1"
-                      id="miles"
-                      placeholder="Enter mileage" /></label
-                  ><label
-                    >Transmission<select id="transmission">
-                      <option value="">Unknown</option>
-                      <option>Manual</option>
-                      <option>PDK</option>
-                      <option>Tiptronic</option>
-                      <option>Automatic</option>
-                    </select></label
-                  ><label
-                    >Annual driving (mi)<input
-                      type="number"
-                      id="annualMiles"
-                      inputmode="numeric"
-                      min="0"
-                      max="100000"
-                      step="1"
-                  /></label>
+                <div>
+                  <span>Suggested counter</span><strong id="counter"></strong>
                 </div>
-                <details id="terms">
-                  <summary>Condition &amp; price adjustments</summary>
-                  <div class="detail-body">
-                    <p class="note">
-                      Enter a documented dollar difference from comparable cars.
-                      Add warranty value or subtract the cost of repairs. This
-                      changes the current estimate.
-                    </p>
-                    <label
-                      >Value adjustment ($)<input
-                        type="number"
-                        inputmode="decimal"
-                        id="adjustment"
-                        step="1"
-                        placeholder="0"
-                    /></label>
-                    <div id="import-facts" class="note"></div>
-                  </div>
-                </details>
-              </section>
-              <section class="panel">
-                <h2>Factory build</h2>
-                <div class="msrp-strip">
-                  <div>
-                    <span>Base MSRP</span><strong id="base-msrp"></strong>
-                  </div>
-                  <div>
-                    <span id="total-label">Configured subtotal</span
-                    ><strong id="total-msrp"></strong>
-                  </div>
+                <div class="gap-stat">
+                  <span>Ask vs. estimate</span><strong id="gap"></strong>
                 </div>
-                <div id="msrp-note" class="note"></div>
-                <details>
-                  <summary>Options &amp; original sticker</summary>
-                  <div class="detail-body">
-                    <div class="fields">
-                      <label
-                        >Original sticker total ($)<input
-                          type="number"
-                          id="sticker"
-                          min="1"
-                          step="1"
-                          placeholder="If available" /></label
-                      ><label
-                        >Delivery charge ($)<input
-                          type="number"
-                          id="delivery"
-                          min="0"
-                          step="1"
-                          placeholder="If known"
-                      /></label>
-                    </div>
-                    <label class="spaced"
-                      >Search factory options<input
-                        type="search"
-                        id="option-query"
-                        placeholder="Name, category or factory code"
-                    /></label>
-                    <div id="option-list" class="option-list"></div>
-                    <div class="input-action">
-                      <input
-                        id="custom-option"
-                        aria-label="Additional factory option"
-                        placeholder="Other factory option or code"
-                      /><button id="add-option" type="button" class="secondary">
-                        Add
-                      </button>
-                    </div>
-                    <div id="extras"></div>
-                    <p id="catalog-credit" class="note"></p>
-                  </div>
-                </details>
-              </section>
-            </div>
-            <div class="result-column">
-              <section class="valuation" aria-label="Market valuation">
-                <div class="valuation-head">
-                  <div class="eyebrow">Auction-based market estimate</div>
-                  <span class="grade" id="grade"></span>
-                </div>
-                <h2 id="market-value"></h2>
-                <p id="vehicle-title"></p>
-                <div class="range"><span id="range-bar"></span></div>
-                <div class="range-labels">
-                  <span id="range-low"></span><span id="range-high"></span>
-                </div>
-                <div class="quote-row">
-                  <div>
-                    <span>Suggested counter</span><strong id="counter"></strong>
-                  </div>
-                  <div>
-                    <span>Ask vs. estimate</span><strong id="gap"></strong>
-                  </div>
-                </div>
-                <p class="valuation-note" id="support"></p>
-              </section>
-              <section class="panel">
-                <div class="panel-head">
-                  <h2>Ownership outlook</h2>
-                  <span class="tag">1 / 3 / 5 years</span>
-                </div>
-                <p class="note" id="forecast-basis"></p>
+              </div>
+              <p class="valuation-note" id="support"></p>
+              <p id="source-note" class="note"></p>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Depreciation</h2>
+              </div>
+              <div id="horizons" class="horizons"></div>
+              <p class="note" id="forecast-basis"></p>
+              <details class="forecast-more">
+                <summary>Value ranges &amp; assumptions</summary>
                 <div id="outlook"></div>
-              </section>
-            </div>
+              </details>
+            </section>
           </div>
-          <section class="panel evidence">
-            <div class="panel-head">
-              <h2>Comparable sales</h2>
-              <span id="comp-count" class="tag"></span>
+          <details class="panel fold">
+            <summary>Factory options &amp; MSRP</summary>
+            <div class="msrp-strip">
+              <div><span>Base MSRP</span><strong id="base-msrp"></strong></div>
+              <div>
+                <span id="total-label">Configured subtotal</span
+                ><strong id="total-msrp"></strong>
+              </div>
             </div>
+            <div id="msrp-note" class="note"></div>
+            <div class="detail-body">
+              <div class="fields">
+                <label
+                  >Original sticker total ($)<input
+                    type="number"
+                    id="sticker"
+                    min="1"
+                    step="1"
+                    placeholder="If available" /></label
+                ><label
+                  >Delivery charge ($)<input
+                    type="number"
+                    id="delivery"
+                    min="0"
+                    step="1"
+                    placeholder="If known"
+                /></label>
+              </div>
+              <label class="spaced"
+                >Search factory options<input
+                  type="search"
+                  id="option-query"
+                  placeholder="Name, category or factory code"
+              /></label>
+              <div id="option-list" class="option-list"></div>
+              <div class="input-action">
+                <input
+                  id="custom-option"
+                  aria-label="Additional factory option"
+                  placeholder="Other factory option or code"
+                /><button id="add-option" type="button" class="secondary">
+                  Add
+                </button>
+              </div>
+              <div id="extras"></div>
+              <p id="catalog-credit" class="note"></p>
+            </div>
+          </details>
+          <details class="panel fold">
+            <summary>
+              <span>Comparable sales</span
+              ><span id="comp-count" class="tag"></span>
+            </summary>
             <p class="note" id="comp-basis"></p>
             <div id="comps"></div>
             <details id="add-sale-details">
@@ -309,15 +326,15 @@
                 ><span id="sale-status" role="status"></span>
               </form>
             </details>
-          </section>
-          <section id="dealer-context" class="panel evidence" hidden>
-            <div class="panel-head">
-              <h2>Dealer asking prices</h2>
-              <span class="tag" id="retail-count"></span>
-            </div>
+          </details>
+          <details class="panel fold" id="dealer-context" hidden="">
+            <summary>
+              <span>Dealer asking prices</span
+              ><span class="tag" id="retail-count"></span>
+            </summary>
             <p class="note" id="retail-basis"></p>
             <div id="retail-table"></div>
-          </section>
+          </details>
         </section>
         <section id="sales" class="view" hidden>
           <div class="panel">
@@ -325,10 +342,7 @@
               <h2>Sale records</h2>
               <span id="archive-count" class="tag"></span>
             </div>
-            <p class="note">
-              Completed U.S. auction sales. Each price links to the underlying
-              record.
-            </p>
+            <p class="note">Completed U.S. auction sales.</p>
             <div class="fields">
               <label
                 >Model family<select id="archive-family">
