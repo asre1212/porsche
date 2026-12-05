@@ -787,3 +787,248 @@ footer {
 .fallback-action button {
   margin-top: 9px;
 }
+
+/* Price check workspace */
+.shell {
+  max-width: 1040px;
+}
+.hero {
+  padding: 20px 0;
+  grid-template-columns: 1fr minmax(160px, 37%);
+}
+.hero figure {
+  height: 110px;
+}
+.hero h1 {
+  margin: 8px 0 0;
+}
+.import-bar {
+  display: block;
+  padding: 18px;
+}
+.entry-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  padding: 4px;
+  background: #e9ede4;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+.entry-modes button {
+  border: 0;
+  border-radius: 8px;
+  min-height: 46px;
+  padding: 5px;
+  color: #385144;
+  background: transparent;
+  font-weight: 650;
+}
+.entry-modes button[aria-pressed="true"] {
+  background: var(--dark);
+  color: white;
+}
+#link-form .input-action {
+  margin: 0;
+}
+#url,
+#example,
+#import-btn {
+  min-height: 46px;
+}
+#link-form .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.examples {
+  margin-top: 0;
+}
+.examples label {
+  display: none;
+}
+#example {
+  margin: 0;
+}
+.subrow {
+  align-items: center;
+}
+.subrow .text-btn {
+  min-height: 36px;
+}
+.valuation,
+.desk > .panel {
+  padding: clamp(20px, 3vw, 32px);
+  border-radius: 18px;
+}
+.desk {
+  align-items: stretch;
+  grid-template-columns: 1.15fr 1fr;
+}
+.valuation #vehicle-title {
+  font-size: clamp(18px, 2.1vw, 25px);
+  font-weight: 650;
+  line-height: 1.2;
+  margin-bottom: 18px;
+  color: white;
+  letter-spacing: -0.03em;
+}
+.valuation-head .eyebrow {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 15px;
+}
+.valuation h2 {
+  margin-top: 5px;
+}
+.grade {
+  font-size: 14px;
+  padding: 5px 10px;
+  border-radius: 20px;
+}
+.quote-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.quote-row > div {
+  min-width: 0;
+}
+.quote-row .gap-stat {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.gap-stat strong {
+  font-size: 15px;
+}
+.valuation #source-note {
+  font-size: 13px;
+  color: #d4dfd4;
+  margin: 5px 0 0;
+}
+.valuation #source-note a {
+  color: inherit;
+}
+.year-values {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin: 18px 0 12px;
+}
+.year-values > div {
+  min-width: 0;
+  background: #edf1e7;
+  padding: 14px 6px;
+  text-align: center;
+  border-radius: 9px;
+}
+.year-values span,
+.year-values strong {
+  display: block;
+}
+.year-values span {
+  color: var(--quiet);
+  font-size: 14px;
+}
+.year-values strong {
+  margin-top: 7px;
+  font-size: clamp(16px, 2.2vw, 25px);
+  letter-spacing: -0.05em;
+}
+.fold {
+  margin-top: 10px;
+  padding: 0 20px;
+}
+.fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 17px 0;
+  min-height: 60px;
+  color: var(--ink);
+  font-size: 19px;
+  list-style: none;
+  letter-spacing: -0.025em;
+}
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold > summary::after {
+  content: "";
+  margin-left: auto;
+  width: 8px;
+  height: 8px;
+  border: solid #48614e;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.fold[open] > summary::after {
+  transform: rotate(225deg);
+}
+.fold[open] {
+  padding-bottom: 18px;
+}
+.forecast-more > summary,
+#model-info summary {
+  padding: 13px 0;
+  min-height: 44px;
+}
+#sales,
+#method {
+  margin-top: 20px;
+}
+#model-info > details > summary {
+  font-size: 17px;
+}
+@media (max-width: 660px) {
+  .desk {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .desk > .valuation {
+    order: 0;
+  }
+  .hero {
+    grid-template-columns: 1fr 36%;
+    padding: 12px 0;
+  }
+  .hero figure {
+    height: 64px;
+  }
+  .hero h1 {
+    font-size: 34px;
+  }
+  .import-bar {
+    padding: 10px;
+    margin-bottom: 12px;
+  }
+  .entry-modes button {
+    font-size: 15px;
+  }
+  .valuation #vehicle-title {
+    margin-bottom: 12px;
+  }
+  .quote-row strong {
+    font-size: 24px;
+  }
+  .gap-stat strong {
+    font-size: 15px;
+  }
+  .fold {
+    padding-inline: 16px;
+  }
+  .subrow .text-btn {
+    min-height: 44px;
+  }
+}
+
+.view-price {
+  margin-top: 14px;
+  min-height: 44px;
+}
+#vehicle-title {
+  scroll-margin-top: 16px;
+}

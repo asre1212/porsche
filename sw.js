@@ -1,5 +1,5 @@
 const prefix="apex-ledger:"+self.registration.scope+':';
-const cacheName=prefix+"3385a64b1cb2487";
+const cacheName=prefix+"0c3357b3298f8a1";
 const files=["./app.js","./assets/apple-touch-icon.png","./assets/cover.webp","./assets/icon-192.png","./assets/icon-512.png","./assets/photo-credit.txt","./data/CATALOG-LICENSE.txt","./data/catalog.json","./data/examples.json","./data/retail.json","./data/sales718.json","./data/sales911.json","./data/validation.json","./finder.js","./index.html","./manifest.webmanifest","./market-data.js","./model-fit.js","./model.js","./style.css"];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(files.map(f=>new Request(f,{cache:'reload'})))));
