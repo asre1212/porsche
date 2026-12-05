@@ -115,6 +115,17 @@ with sync_playwright() as p:
  assert second.locator('#use-snapshot').is_visible() and second.locator('#ask').input_value()=='69645'
  second.locator('#use-snapshot').click()
  assert 'Unlisted' in second.locator('#source-note').inner_text() and second.locator('#ask').input_value()=='120254'
+ response.update(status=503,body='')
+ import_id(second,'NKKV79')
+ assert second.locator('#ask').input_value()=='140049' and second.locator('#miles').input_value()=='9686'
+ assert 'snapshot' in second.locator('#source-note').inner_text().lower()
+ import_id(second,'ABC123')
+ assert 'ABC123' in second.locator('#import-status').inner_text()
+ assert second.locator('#vehicle-results').is_hidden() and second.locator('#open-finder').is_visible()
+ assert second.locator('#paste-form').is_hidden()
+ second.locator('#restore-car').click()
+ assert second.locator('#vehicle-results').is_visible() and second.locator('#ask').input_value()=='140049'
+ print('Passed reader outage, Sacramento snapshot and stale appraisal regression.')
  print('Passed historical Finder recovery, unknown ID, device cache, rate limit and sold/unlisted cases.')
  print('page errors',errors);assert not errors
  b.close()

@@ -192,3 +192,25 @@ test('the browser handoff accepts bounded text and only US Finder URLs', async (
   assert.throws(()=>receiveFinderPage(pack('https://example.com/','Cayman'),normalizeFinderUrl),expectedError('url'));
   assert.equal(receiveFinderPage(pack(carUrl,'a'.repeat(40001)),normalizeFinderUrl),null);
 });
+
+test('retries the screenshot error and failed preflight with a simple text request', async () => {
+  for (const kind of ['503','preflight','stalled']) {
+    const requests = [];
+    const handle = async (url, {headers, signal}) => {
+      requests.push(headers);
+      if (headers.Accept === 'text/plain') return new Response(pages.find(p=>p.id==='3KXZGZ').text);
+      if (kind === '503') return new Response('', {status:503});
+      if (kind === 'preflight') throw new TypeError('Failed to fetch');
+      return new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(new Error('Timed out')),{once:true}));
+    };
+    const listing = await importListing(carUrl, {fetchImpl:handle, timeoutMs:200});
+    assert.equal(listing.ask,125500);
+    assert.deepEqual(requests[1],{Accept:'text/plain'});
+  }
+});
+
+test('an explicit reader denial is terminal', async () => {
+  let calls=0;
+  await assert.rejects(importListing(carUrl,{fetchImpl:async()=>{calls++;return new Response('',{status:403})}}),expectedError('denied'));
+  assert.equal(calls,1);
+});

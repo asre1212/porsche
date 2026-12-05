@@ -196,7 +196,9 @@ async function fetchReadable(fetchImpl, target, headers, signal, expectedUrl) {
   const res = await fetchImpl(target, { headers, signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
   if (res.status === 429) throw new FinderError('rate', 'The listing reader has reached its rate limit. Paste the Finder page text or retry later.');
   if ([404, 410].includes(res.status)) throw new FinderError('unavailable', 'This Finder listing could not be found.');
-  if (!res.ok) throw new FinderError('network', 'Finder could not be read. Paste the listing text or try again later.');
+  if (res.status === 401 || res.status === 403 || res.status === 451)
+    throw new FinderError('denied', 'The listing reader denied this request (HTTP ' + res.status + ').');
+  if (!res.ok) throw new FinderError('network', 'The listing reader returned HTTP ' + res.status + '.');
   let body = await res.text();
   if (body.trimStart().startsWith('{')) {
     let obj;
@@ -233,22 +235,37 @@ export async function importListing(input, { fetchImpl = globalThis.fetch, endpo
       target = proxy.href;
       headers = { Accept: 'text/html, text/plain, application/json' };
     }
-    const read = async (requestHeaders) => {
-      const body = await fetchReadable(fetchImpl, target, requestHeaders, ctrl.signal, url);
+    const read = async (requestHeaders, requestSignal = ctrl.signal) => {
+      let body;
+      try {
+        body = await fetchReadable(fetchImpl, target, requestHeaders, requestSignal, url);
+      } catch (error) {
+        if (error instanceof FinderError || ctrl.signal.aborted) throw error;
+        throw new FinderError('network', 'The listing reader could not be reached.');
+      }
       const source = body.match(/^URL Source:\s*(https?:\/\/\S+)/im)?.[1];
       if (source && listingId(normalizeFinderUrl(source)) !== listingId(url))
         throw new FinderError('identity', 'The reader returned a different listing.');
       return { ...parseListing(body, url), dataSource: endpoint ? 'finder' : 'reader' };
     };
     let partial;
+    // Reserve time for a simple GET if the rich request stalls or its CORS preflight fails.
+    const rich = new AbortController();
+    const stopRich = () => rich.abort();
+    if (ctrl.signal.aborted) stopRich();
+    ctrl.signal.addEventListener('abort', stopRich, {once:true});
+    const richTimer = endpoint ? null : setTimeout(stopRich, Math.min(10000, timeoutMs / 2));
     try {
-      const listing = await read(headers);
+      const listing = await read(headers, rich.signal);
       if (endpoint || listing.unlisted || (listing.year && listing.ask && listing.miles != null)) return listing;
       partial = listing;
     } catch (error) {
       // The standard text rendition can be available independently of reader HTML.
       // Respect a rate limit from the reader itself and definitive listing status.
-      if (endpoint || !['restricted', 'format', 'incomplete', 'model'].includes(error.code)) throw error;
+      if (endpoint || ctrl.signal.aborted || !['network', 'restricted', 'format', 'incomplete', 'model'].includes(error.code)) throw error;
+    } finally {
+      clearTimeout(richTimer);
+      ctrl.signal.removeEventListener('abort', stopRich);
     }
     try {
       const listing = await read({ Accept: 'text/plain' });
