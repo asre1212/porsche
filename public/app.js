@@ -1,3 +1,4 @@
+import { startAutoUpdates } from "./app-update.js";
 import { appraise, forecast, MODEL_NOTES, FORECAST_SOURCES } from "./model.js";
 import { cachedRelease, checkMarketUpdate } from "./market-data.js";
 import {
@@ -120,6 +121,8 @@ let catalog,
   importSequence = 0,
   activeImport = null,
   deviceListings = [];
+let restoringUpdate = false;
+let lastRenderedCar;
 const allSales = () => [...sales, ...localSales];
 function normalizedTrim(v) {
   return clean(
@@ -491,7 +494,9 @@ function renderResult() {
       "</p>"
     : '<p class="empty">Projection unavailable for this configuration.</p>';
   renderRetail();
-  save(key, car);
+  const renderedCar = JSON.stringify(car);
+  if (!restoringUpdate && renderedCar !== lastRenderedCar) save(key, car);
+  lastRenderedCar = renderedCar;
 }
 function outlookChart(result, rows) {
   const points = [
@@ -1078,6 +1083,67 @@ function bind() {
   };
   addEventListener("hashchange", showView);
 }
+// Keep unfinished form text and the current car private to the tab being updated.
+const resumeKey = key + "-update-resume";
+const draftFields = [
+  "url",
+  "paste-text",
+  "custom-option",
+  "option-query",
+  "archive-query",
+  "archive-family",
+  "sale-year",
+  "sale-date",
+  "sale-price",
+  "sale-miles",
+  "sale-gear",
+  "sale-url",
+];
+function saveUpdateView() {
+  if ($("app").hidden || activeImport || !$("use-snapshot").hidden)
+    return false;
+  const view = {
+    car,
+    mode: document.querySelector("[data-mode][aria-pressed=true]").dataset.mode,
+    fields: Object.fromEntries(draftFields.map((id) => [id, $(id).value])),
+    paste: !$("paste-form").hidden,
+    open: Array.from(
+      document.querySelectorAll("details[open] > summary"),
+      (s) => s.textContent.trim(),
+    ),
+    scroll: window.scrollY,
+    archiveLimit,
+  };
+  try {
+    sessionStorage.setItem(resumeKey, JSON.stringify(view));
+    return true;
+  } catch {
+    return false;
+  }
+}
+function takeUpdateView() {
+  try {
+    const view = JSON.parse(sessionStorage.getItem(resumeKey));
+    sessionStorage.removeItem(resumeKey);
+    return view;
+  } catch {
+    return null;
+  }
+}
+function restoreUpdateView(view) {
+  setEntryMode(view.mode);
+  for (const id of draftFields)
+    if (typeof view.fields?.[id] === "string") $(id).value = view.fields[id];
+  $("paste-form").hidden = !view.paste;
+  archiveLimit = view.archiveLimit || 35;
+  renderOptions();
+  showView();
+  for (const summary of document.querySelectorAll("details > summary")) {
+    if (view.open.includes(summary.textContent.trim()))
+      summary.parentElement.open = true;
+  }
+  requestAnimationFrame(() => window.scrollTo(0, view.scroll));
+}
 async function start() {
   [catalog, examples, validation, sales] = await Promise.all([
     json("catalog"),
@@ -1103,7 +1169,9 @@ async function start() {
     $("example").append(
       new Option(e.year + " " + e.trim + " · " + usd(e.ask), e.id),
     );
-  const saved = read(key, null);
+  const resume = takeUpdateView();
+  restoringUpdate = Boolean(resume);
+  const saved = resume?.car ?? read(key, null);
   deviceListings = read(key + "-finder", []);
   if (!Array.isArray(deviceListings)) deviceListings = [];
   localSales = read(key + "-sales", []);
@@ -1131,6 +1199,8 @@ async function start() {
   showView();
   $("loading").hidden = true;
   $("app").hidden = false;
+  if (resume) restoreUpdateView(resume);
+  restoringUpdate = false;
   checkMarketUpdate(validation, (release) => {
     validation = release.validation;
     sales = release.sales;
@@ -1138,39 +1208,8 @@ async function start() {
     renderResult();
     showView();
   });
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker
-      .register("./sw.js")
-      .then((reg) => {
-        const offer = () => {
-          if (
-            !reg.waiting ||
-            !navigator.serviceWorker.controller ||
-            $("update-app")
-          )
-            return;
-          const button = document.createElement("button");
-          button.className = "text-btn";
-          button.id = "update-app";
-          button.textContent = "Update app";
-          button.onclick = () => {
-            navigator.serviceWorker.addEventListener(
-              "controllerchange",
-              () => location.reload(),
-              { once: true },
-            );
-            reg.waiting.postMessage("activate-update");
-          };
-          document.querySelector("footer").append(button);
-        };
-        offer();
-        reg.addEventListener("updatefound", () =>
-          reg.installing?.addEventListener("statechange", offer),
-        );
-      })
-      .catch(() => {});
-  }
 }
+startAutoUpdates(saveUpdateView);
 start().catch((err) => {
   t(
     "loading",

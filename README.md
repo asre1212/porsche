@@ -12,6 +12,8 @@ Dealer asking-price snapshots appear beneath comparable sales for matching confi
 
 The last car, selected options and manually added comparables stay in local browser storage. The app works offline after the first complete online load. Live Finder imports use the public Jina Reader endpoint. When the reader is unavailable, a matching dated Finder record supplies the advertised price, odometer and available equipment. The app labels it historical. Explicitly sold or unlisted cars require opening the historical view. The last 30 successful link imports can also be recovered on the same device. A copied Finder page can be parsed locally for cars without a saved record. Dated examples remain available offline.
 
+The installed app checks for software updates on launch, return to the foreground, reconnection, and every 15 minutes while visible. It verifies the complete release before activation. Open windows refresh automatically when typing or importing finishes and restore the current appraisal and form drafts. A failed or partial download leaves the previous release available offline.
+
 ## Evidence and maintenance
 
 The catalog combines Porsche Finder equipment and model names with period data from RetroConfigurator, U.S. trim tables and the Porsche configurator. The auction archive includes U.S. transactions from Bring a Trailer, Cars & Bids and PCARMARKET. Search the Sale records tab or inspect the JSON. Current selection coverage, chronological errors, the peer-median benchmark, repeat-sale depreciation checks and the absence of dealer retail closing prices are detailed in the Method tab and [validation report](public/data/validation.json). The [Finder trial](tests/finder-trial.md) records successful and restricted live imports.
