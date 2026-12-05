@@ -105,6 +105,34 @@
                 </button>
               </div>
               <form id="paste-form" hidden>
+                <a
+                  id="open-finder"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  hidden
+                  >Open this car on Finder</a
+                >
+                <details id="finder-bookmark-help">
+                  <summary>Import from the open Finder page</summary>
+                  <p>
+                    Save the
+                    <a id="finder-bookmark">Appraise this Porsche</a> bookmark.
+                    On iPhone, bookmark this app in Safari, tap Copy bookmark
+                    address below, then edit the bookmark and replace its
+                    address. Open a Finder vehicle in Safari and tap the saved
+                    bookmark.
+                  </p>
+                  <button id="copy-bookmark" class="secondary" type="button">
+                    Copy bookmark address
+                  </button>
+                  <textarea
+                    id="bookmark-address"
+                    aria-label="Bookmark address"
+                    readonly
+                    hidden
+                    rows="2"
+                  ></textarea>
+                </details>
                 <label for="paste-text">Copied Porsche Finder listing</label
                 ><textarea
                   id="paste-text"
