@@ -192,7 +192,7 @@ export function parseListing(input, suppliedUrl = '') {
     stickerUrl, windowStickerAvailable, asOf: new Date().toISOString().slice(0, 10), dataSource: 'pasted' };
 }
 
-async function fetchReadable(fetchImpl, target, headers, signal) {
+async function fetchReadable(fetchImpl, target, headers, signal, expectedUrl) {
   const res = await fetchImpl(target, { headers, signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
   if (res.status === 429) throw new FinderError('rate', 'The listing reader has reached its rate limit. Paste the Finder page text or retry later.');
   if ([404, 410].includes(res.status)) throw new FinderError('unavailable', 'This Finder listing could not be found.');
@@ -202,6 +202,8 @@ async function fetchReadable(fetchImpl, target, headers, signal) {
     let obj;
     try { obj = JSON.parse(body); } catch { throw new FinderError('format', 'The listing reader returned an invalid response.'); }
     const data = obj.data ?? obj;
+    if (data.url && listingId(normalizeFinderUrl(data.url)) !== listingId(expectedUrl))
+      throw new FinderError('identity', 'The reader returned a different vehicle.');
     if (data.finalUrl && data.url) {
       let finalId, sourceId;
       try { finalId = listingId(normalizeFinderUrl(data.finalUrl)); sourceId = listingId(normalizeFinderUrl(data.url)); } catch { /* reject unrelated redirects below */ }
@@ -231,8 +233,31 @@ export async function importListing(input, { fetchImpl = globalThis.fetch, endpo
       target = proxy.href;
       headers = { Accept: 'text/html, text/plain, application/json' };
     }
-    const body = await fetchReadable(fetchImpl, target, headers, ctrl.signal);
-    return { ...parseListing(body, url), dataSource: endpoint ? 'finder' : 'reader' };
+    const read = async (requestHeaders) => {
+      const body = await fetchReadable(fetchImpl, target, requestHeaders, ctrl.signal, url);
+      const source = body.match(/^URL Source:\s*(https?:\/\/\S+)/im)?.[1];
+      if (source && listingId(normalizeFinderUrl(source)) !== listingId(url))
+        throw new FinderError('identity', 'The reader returned a different listing.');
+      return { ...parseListing(body, url), dataSource: endpoint ? 'finder' : 'reader' };
+    };
+    let partial;
+    try {
+      const listing = await read(headers);
+      if (endpoint || listing.unlisted || (listing.year && listing.ask && listing.miles != null)) return listing;
+      partial = listing;
+    } catch (error) {
+      // The standard text rendition can be available independently of reader HTML.
+      // Respect a rate limit from the reader itself and definitive listing status.
+      if (endpoint || !['restricted', 'format', 'incomplete', 'model'].includes(error.code)) throw error;
+    }
+    try {
+      const listing = await read({ Accept: 'text/plain' });
+      if (listing.unlisted || !partial || (listing.year && listing.ask && listing.miles != null)) return listing;
+      return partial;
+    } catch (error) {
+      if (partial && !ctrl.signal.aborted && !['unavailable', 'new', 'url', 'identity'].includes(error.code)) return partial;
+      throw error;
+    }
   } catch (e) {
     if (ctrl.signal.aborted) throw new FinderError('aborted', signal?.aborted ? 'Import cancelled.' : 'Finder took too long. Paste the listing text or try again.');
     if (e instanceof FinderError) throw e;

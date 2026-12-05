@@ -1,3 +1,4 @@
+import { finderBookmark, receiveFinderPage } from "./finder-bookmark.js";
 import { startAutoUpdates } from "./app-update.js";
 import { appraise, forecast, MODEL_NOTES, FORECAST_SOURCES } from "./model.js";
 import { cachedRelease, checkMarketUpdate } from "./market-data.js";
@@ -772,6 +773,7 @@ function rememberListing(listing) {
 }
 
 function importStatus(msg, kind = "") {
+  $("open-finder").hidden = true;
   t("import-status", msg);
   $("use-snapshot").hidden = true;
   $("import-status").className = kind;
@@ -816,7 +818,30 @@ async function doImport(e) {
         "Porsche marks this listing unlisted.",
       );
     }
+    const missing = [
+      ["year", l.year],
+      ["asking price", l.ask],
+      ["mileage", l.miles],
+    ]
+      .filter(([, value]) => value == null)
+      .map(([name]) => name);
+    if (
+      missing.length &&
+      previous &&
+      (!l.vin || !previous.vin || previous.vin === l.vin)
+    ) {
+      throw new FinderError(
+        "incomplete",
+        "The reader omitted " + missing.join(" and ") + ".",
+      );
+    }
+    $("paste-form").hidden = true;
     applyListing(l, null);
+    if (missing.length) {
+      setEntryMode("manual");
+      $("source-note").append(" · Enter " + missing.join(" and "));
+      return;
+    }
     if (l.id && l.year && l.ask > 0 && Number.isFinite(l.miles)) {
       rememberListing(l);
     }
@@ -837,12 +862,30 @@ async function doImport(e) {
         "Unable to read this listing. Paste the listing text to continue.",
       "error",
     );
+    if (
+      !previous &&
+      [
+        "restricted",
+        "rate",
+        "network",
+        "incomplete",
+        "format",
+        "model",
+        "aborted",
+      ].includes(err.code)
+    ) {
+      $("paste-form").hidden = false;
+      $("open-finder").href = normalizeFinderUrl(input);
+      $("open-finder").hidden = false;
+    }
+    if (!previous && err.code !== "url") $("import-status").append(" The appraisal below still shows " + $("vehicle-title").textContent + ".");
     if (previous) {
       if (err.code === "unavailable") {
         previous = { ...previous, unlisted: true };
         rememberListing(previous);
       }
       const openSnapshot = () => {
+        $("paste-form").hidden = true;
         applyListing(previous, null);
         importStatus(
           "Loaded a Finder snapshot dated " +
@@ -892,6 +935,18 @@ function setEntryMode(mode) {
   }
 }
 function bind() {
+  const bookmark = finderBookmark(new URL("./", location.href).href);
+  $("finder-bookmark").href = bookmark;
+  $("copy-bookmark").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(bookmark);
+      $("copy-bookmark").textContent = "Address copied";
+    } catch {
+      $("bookmark-address").hidden = false;
+      $("bookmark-address").value = bookmark;
+      $("bookmark-address").select();
+    }
+  };
   $("view-price").onclick = () => $("vehicle-title").focus();
   for (const button of document.querySelectorAll("[data-mode]")) {
     button.onclick = () => {
@@ -1081,7 +1136,10 @@ function bind() {
     archiveLimit += 60;
     renderArchive();
   };
-  addEventListener("hashchange", showView);
+  addEventListener("hashchange", () => {
+    if (location.hash.startsWith("#finder-page=")) location.reload();
+    else showView();
+  });
 }
 // Keep unfinished form text and the current car private to the tab being updated.
 const resumeKey = key + "-update-resume";
@@ -1200,6 +1258,44 @@ async function start() {
   $("loading").hidden = true;
   $("app").hidden = false;
   if (resume) restoreUpdateView(resume);
+  if (location.hash.startsWith("#finder-page=")) {
+    const fragment = location.hash;
+    history.replaceState(
+      null,
+      "",
+      location.pathname + location.search + "#appraisal",
+    );
+    try {
+      const page = receiveFinderPage(fragment, normalizeFinderUrl);
+      if (!page) throw Error("Unable to read the shared page.");
+      setEntryMode("finder");
+      $("url").value = page.url;
+      $("paste-text").value = page.text;
+      $("paste-form").hidden = false;
+      importStatus("Finder page received. Tap Read text to import.");
+      $("paste-form").querySelector("button:not([type=button])").focus();
+    } catch (error) {
+      importStatus(error.message, "error");
+    }
+  }
+  const launch = new URL(location.href);
+  const requested = launch.searchParams.get("finder");
+  if (requested) {
+    launch.searchParams.delete("finder");
+    history.replaceState(null, "", launch.href);
+    try {
+      setEntryMode("finder");
+      $("url").value = normalizeFinderUrl(
+        /^[a-z0-9]{6}$/i.test(requested)
+          ? "https://finder.porsche.com/us/en-US/details/" +
+              requested.toUpperCase()
+          : requested,
+      );
+      doImport();
+    } catch (error) {
+      importStatus(error.message, "error");
+    }
+  }
   restoringUpdate = false;
   checkMarketUpdate(validation, (release) => {
     validation = release.validation;

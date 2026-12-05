@@ -166,3 +166,29 @@ test('the latest capture wins with its own recorded price and options', () => {
   const closed = {...row, unlisted:true, lastRead:'2026-12-04T22:30:00.000Z'};
   assert.equal(findListingSnapshot(row.url, [row,closed]).unlisted,true);
 });
+
+test('imports a published text rendition when reader HTML is unavailable', async () => {
+  const headers = [];
+  const out = await importListing(carUrl, {fetchImpl:async (_, options) => {
+    headers.push(options.headers.Accept);
+    return headers.length === 1 ? Response.json({data:{httpStatus:429}}) :
+      new Response('URL Source: ' + carUrl + '\n' + pages.find(p=>p.id==='3KXZGZ').text);
+  }});
+  assert.deepEqual(headers, ['application/json','text/plain']);
+  assert.equal(out.ask,125500);
+});
+
+test('refuses a different vehicle and respects the reader rate limit', async () => {
+  await assert.rejects(importListing(carUrl,{fetchImpl:async()=>Response.json({data:{url:carUrl.replace('3KXZGZ','D44503'),html:schema}})}), expectedError('identity'));
+  let count=0;
+  await assert.rejects(importListing(carUrl,{fetchImpl:async()=>{count++;return new Response('',{status:429});}}),expectedError('rate'));
+  assert.equal(count,1);
+});
+
+test('the browser handoff accepts bounded text and only US Finder URLs', async () => {
+  const {receiveFinderPage} = await import('../public/finder-bookmark.js');
+  const pack=(url,text)=>'#finder-page='+new URLSearchParams({url,text});
+  assert.deepEqual(receiveFinderPage(pack(carUrl,'Cayman & options'),normalizeFinderUrl),{url:carUrl,text:'Cayman & options'});
+  assert.throws(()=>receiveFinderPage(pack('https://example.com/','Cayman'),normalizeFinderUrl),expectedError('url'));
+  assert.equal(receiveFinderPage(pack(carUrl,'a'.repeat(40001)),normalizeFinderUrl),null);
+});

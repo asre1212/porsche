@@ -19,3 +19,20 @@ Sources are linked per vehicle in [examples.json](../public/data/examples.json) 
 The app also has 94 distinct Finder vehicles available after its first online load. The 88 dealer records and 14 worked examples share eight vehicle IDs. All 94 include factory equipment. The 88 dealer records contain 1,720 equipment entries from each vehicle’s Included Options section. Standard Equipment is excluded. The archive test replays both link forms for each vehicle and verifies the recorded model, year, submodel, VIN when documented, odometer and advertised price.
 
 The phone-sized browser trial disables networking and opens a 2023 Boxster from the archive. It verifies the dated $69,645 ask, 17,493 miles, VIN and 11 selected options after opening the saved record. It also checks a missing ID, reopening the car offline, a newer device-local price overriding an older snapshot, and confirmation before opening an explicitly unlisted or sold record. Rate-limit and sold responses in this second trial are simulated. Live network results from the original 17-link trial appear above. When a short Finder link has a verified descriptive URL, the app tries that URL for the live read.
+
+## December 5 real-link trial
+
+Eight U.S. Finder URLs were entered through the app at a 390 px viewport using the public network. The trial used the actual reader and recorded the displayed import status. Two unavailable vehicles kept the previous appraisal on screen and reported their sale status.
+
+| Finder ID | Result | Advertised ask | Miles |
+| --- | --- | ---: | ---: |
+| XG5X2X | Reader · 2025 Cayman GTS 4.0 manual, 35 options | $135,285 | 13,929 |
+| 50DVWM | Reader · 2022 Targa 4S | $180,172 | 21,300 |
+| D44503 | Reader · 2024 Cayman GTS 4.0 | $114,899 | 14,506 |
+| K5QD7X | Reader · 2022 Targa 4S | $159,991 | 10,048 |
+| V4R7MR | Dated Finder snapshot, December 4 | $145,116 | 30,068 |
+| P0VKQG | Sold or unavailable | — | — |
+| G0O4EW | Sold or unavailable | — | — |
+| 95P67D | Reader restricted, offered browser import | — | — |
+
+The Chantilly listing was also opened directly in a browser. A Chromium replay of its captured Finder HTML verified the bookmark handoff retained its VIN, manual transmission, advertised ask, odometer and 35 selected options. Safari on physical iPhone was not tested. Reader availability and prices change over time.
