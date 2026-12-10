@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-04",
+  "asOf": "2026-12-10",
   "configurationCoverage": {
     "718": {
       "catalogVariants": 78,
@@ -15,9 +15,9 @@
     },
     "method": "Probe each catalog year/trim at the matched recent peer median mileage in each gearbox. A configuration counts if any gearbox receives a supported valuation. Specific mileages, gearboxes and as-of dates can yield different results."
   },
-  "dataThrough": "2026-12-02",
-  "records": 1050,
-  "identified": 1050,
+  "dataThrough": "2026-12-08",
+  "records": 1056,
+  "identified": 1056,
   "cutoff": "2026-10-01",
   "pilot": {
     "records": 54,
@@ -499,18 +499,18 @@
     }
   },
   "test": {
-    "targets": 103,
-    "scored": 69,
-    "coveragePct": 66.99,
+    "targets": 109,
+    "scored": 72,
+    "coveragePct": 66.06,
     "from": "2026-10-01",
-    "through": "2026-12-02",
+    "through": "2026-12-08",
     "metrics": {
-      "n": 69,
-      "medianAbsolutePct": 6.21,
-      "meanAbsolutePct": 8.33,
-      "signedBiasPct": -0.73,
-      "maeUsd": 13513,
-      "rangeCoveragePct": 89.86
+      "n": 72,
+      "medianAbsolutePct": 6.57,
+      "meanAbsolutePct": 8.64,
+      "signedBiasPct": -1.01,
+      "maeUsd": 13638,
+      "rangeCoveragePct": 90.28
     },
     "byModel": {
       "718": {
@@ -522,28 +522,28 @@
         "rangeCoveragePct": 84.62
       },
       "911": {
-        "n": 56,
-        "medianAbsolutePct": 6.57,
-        "meanAbsolutePct": 8.76,
-        "signedBiasPct": 0.51,
-        "maeUsd": 14639,
-        "rangeCoveragePct": 91.07
+        "n": 59,
+        "medianAbsolutePct": 6.94,
+        "meanAbsolutePct": 9.12,
+        "signedBiasPct": 0.1,
+        "maeUsd": 14734,
+        "rangeCoveragePct": 91.53
       }
     }
   },
   "baseline": {
-    "targets": 103,
-    "scored": 69,
-    "coveragePct": 66.99,
+    "targets": 109,
+    "scored": 72,
+    "coveragePct": 66.06,
     "from": "2026-10-01",
-    "through": "2026-12-02",
+    "through": "2026-12-08",
     "metrics": {
-      "n": 69,
-      "medianAbsolutePct": 8.58,
-      "meanAbsolutePct": 12.01,
-      "signedBiasPct": -0.18,
-      "maeUsd": 19738,
-      "rangeCoveragePct": 76.81
+      "n": 72,
+      "medianAbsolutePct": 9.38,
+      "meanAbsolutePct": 12.3,
+      "signedBiasPct": -0.61,
+      "maeUsd": 19742,
+      "rangeCoveragePct": 76.39
     },
     "byModel": {
       "718": {
@@ -555,48 +555,18 @@
         "rangeCoveragePct": 76.92
       },
       "911": {
-        "n": 56,
-        "medianAbsolutePct": 9.38,
-        "meanAbsolutePct": 12.78,
-        "signedBiasPct": 0.67,
-        "maeUsd": 21918,
-        "rangeCoveragePct": 76.79
+        "n": 59,
+        "medianAbsolutePct": 10,
+        "meanAbsolutePct": 13.1,
+        "signedBiasPct": 0.1,
+        "maeUsd": 21812,
+        "rangeCoveragePct": 76.27
       }
     }
   },
   "method": "The first 54-sale 718 pilot compared five approaches. Calibration chooses the lowest median absolute percentage error through 2026-09-30. Each target uses only sales strictly before its day, excluding its VIN; only VIN-identified sales enter the trial. Final testing starts 2026-10-01 on first-seen VINs outside the pilot. Previously completed test-period auctions can inform later valuations. Prices are winning bids. Range coverage is measured in buyer-equivalent dollars. Rounded USD MAE and signed bias supplement median error.",
   "limitations": "A curated enthusiast-auction sample. Only configurations with sufficiently recent exact peers can be scored. Dealer retail transactions, CPO premiums and future resale values have no independent holdout. Forecasts use scenarios; their ranges are not statistical confidence intervals.",
   "historicalExamples": [
-    {
-      "date": "2026-11-30",
-      "model": "911",
-      "trim": "Speedster",
-      "source": "https://bringatrailer.com/listing/2019-porsche-911-speedster-111/",
-      "actual": 530000,
-      "predicted": 476213,
-      "comps": 8,
-      "stickerComps": 0
-    },
-    {
-      "date": "2026-11-30",
-      "model": "911",
-      "trim": "Carrera 4S Cabriolet",
-      "source": "https://www.pcarmarket.com/results/2019-porsche-911-carrera-4s-cabriolet/",
-      "actual": 95000,
-      "predicted": 107211,
-      "comps": 5,
-      "stickerComps": 0
-    },
-    {
-      "date": "2026-12-01",
-      "model": "911",
-      "trim": "Turbo S",
-      "source": "https://carsandbids.com/auctions/KPQom1Y2/",
-      "actual": 194992,
-      "predicted": 221955,
-      "comps": 12,
-      "stickerComps": 0
-    },
     {
       "date": "2026-12-02",
       "model": "911",
@@ -616,6 +586,36 @@
       "predicted": 91494,
       "comps": 12,
       "stickerComps": 1
+    },
+    {
+      "date": "2026-12-07",
+      "model": "911",
+      "trim": "Carrera 4S",
+      "source": "https://bringatrailer.com/listing/2013-porsche-911-carrera-4s-coupe-31/",
+      "actual": 96000,
+      "predicted": 73924,
+      "comps": 3,
+      "stickerComps": 0
+    },
+    {
+      "date": "2026-12-07",
+      "model": "911",
+      "trim": "Carrera GTS",
+      "source": "https://bringatrailer.com/listing/2016-porsche-911-carrera-gts-coupe-28/",
+      "actual": 107000,
+      "predicted": 120536,
+      "comps": 6,
+      "stickerComps": 0
+    },
+    {
+      "date": "2026-12-08",
+      "model": "911",
+      "trim": "Turbo Cabriolet",
+      "source": "https://bringatrailer.com/listing/2017-porsche-911-turbo-cabriolet-8/",
+      "actual": 116000,
+      "predicted": 102107,
+      "comps": 3,
+      "stickerComps": 0
     }
   ]
 }
